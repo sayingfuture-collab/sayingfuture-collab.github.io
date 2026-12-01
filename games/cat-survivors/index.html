@@ -120,6 +120,11 @@ body{touch-action:none;user-select:none;-webkit-user-select:none}
 .coopCol b{ font-size:15px }
 .coopBar{ height:8px; border-radius:4px; background:rgba(255,255,255,.15); overflow:hidden; margin:2px 0 }
 .coopBar i{ display:block; height:100% }
+/* 38단계: 결과 화면의 "결과 공유" 버튼 — 코인 줄 바로 밑의 주황 알약(시안 안 A). 누르면 1.8초 동안 초록 "복사했어요" */
+.shareBtn{ display:inline-block; margin:6px 0 4px; padding:8px 18px; font-size:15px; font-weight:800; cursor:pointer;
+           background:#e9a23b; color:#1a1408; border:none; border-radius:999px; font-family:inherit; line-height:1.3 }
+.shareBtn:active{ transform:scale(.97) }
+.shareBtn.done{ background:#7fbf6a }
 /* 진화 카드 — 최대 4장이다(무기 슬롯이 4개라 그 이상은 못 나온다).
    3택 카드 폭(170px)을 그대로 쓰면 375px 폰에서 한 줄에 한 장씩 네 줄이 되어
    스크롤해야 다 볼 수 있다 — 고르는 화면에서 안 보이는 선택지는 없는 선택지다.
@@ -360,9 +365,9 @@ var EN = {
     catnip:  { name: 'Catnip Blast',  desc: 'Explodes at the nearest enemy' },
     milk:    { name: 'Milk Puddle',   desc: 'Pools on the ground. Slows enemies in it' },
     tail:    { name: 'Tail Spin',     desc: 'An orb that circles around you' },
-    tornado: { name: 'Tornado',       desc: 'Rolls forward, pushing enemies away' },
+    tornado: { name: 'Tornado',       desc: 'Sucks enemies in and drags them along' },
     zap:     { name: 'Static Shock',  desc: 'Arcs from the target to nearby enemies' },
-    friend:  { name: 'Cat Friend',    desc: 'Dashes out to bite an enemy, then returns' }
+    friend:  { name: 'Cat Friend',    desc: 'Roams your screen, biting rats one after another' }
   },
   evolutions: {
     claw:    { name: 'Bear Swipe',   desc: 'Double damage, longer reach' },
@@ -372,9 +377,9 @@ var EN = {
     catnip:  { name: 'Catnip Storm', desc: 'Bigger blasts, double damage' },
     milk:    { name: 'Sea of Milk',  desc: 'Half the screen becomes milk' },
     tail:    { name: 'Cyclone Tail', desc: 'Two orbs, double radius, knocks enemies back' },
-    tornado: { name: 'Typhoon',      desc: 'Twice as big, twice the push, twice the damage' },
+    tornado: { name: 'Typhoon',      desc: 'Twice as big, twice the pull, twice the damage' },
     zap:     { name: 'Lightning',    desc: 'Twice the chains, twice the damage' },
-    friend:  { name: 'Feral Cat',    desc: 'Bites harder, faster, and farther' }
+    friend:  { name: 'Feral Cat',    desc: 'Bites twice as hard, more often, more at once' }
   },
   passives: {
     claws:   { name: 'Claw Sharpener' },
@@ -382,7 +387,8 @@ var EN = {
     bell:    { name: 'Bell' },
     whisker: { name: 'Whiskers' },
     nap:     { name: 'Cat Nap' },
-    clover:  { name: 'Four-Leaf Clover' }
+    clover:  { name: 'Four-Leaf Clover' },
+    grass:   { name: 'Cat Grass' }
   },
   enemies: {
     mouse: { name: 'Mouse' },
@@ -410,7 +416,8 @@ var EN = {
     catnip:  { label: 'Blast Radius' },
     milk:    { label: 'Pool Size' },
     tail:    { label: 'Orbit Radius' },
-    tornado: { label: 'Projectiles', unit: '' }
+    tornado: { label: 'Projectiles', unit: '' },
+    friend:  { label: 'Bites in a Row', unit: '' }
   },
   evoFeature: {
     claw:    { damage: 'Damage', radius: 'Range' },
@@ -418,9 +425,9 @@ var EN = {
     laser:   { damage: 'Damage', width: 'Beam Width', count: 'Beams' },
     catnip:  { damage: 'Damage', radius: 'Blast Radius' },
     tail:    { radius: 'Orbit Radius', count: 'Orbs' },
-    tornado: { damage: 'Damage', radius: 'Size', pull: 'Push' },
+    tornado: { damage: 'Damage', radius: 'Size', pull: 'Pull' },
     zap:     { damage: 'Damage', chain: 'Chains' },
-    friend:  { damage: 'Damage', cooldown: 'Attack Interval', seek: 'Chase Range' }
+    friend:  { damage: 'Damage', cooldown: 'Attack Interval', bites: 'Bites in a Row', speed: 'Run Speed' }
   },
   /* ---- core 안에서 조립되는 문장 조각 ---- */
   core: {
@@ -431,6 +438,7 @@ var EN = {
     healPost: ' HP',
     pClaws: 'Damage', pTuna: 'Max HP', pBell: 'Move Speed',
     pWhisker: 'Gem Pickup Range', pNap: 'Attack Interval', pClover: 'Coins',
+    pGrass: 'HP Regen / s',
     tBoss: 'Boss Damage', tTaken: 'Damage Taken', tRevive: 'Revives', tTimes: '',
     tRegen: 'HP / s', tMagnet: 'Magnet Interval', tReroll: 'Rerolls', tCoin: 'Coins',
     gXp: 'XP', gPickup: 'Pickup Range', gMaxHp: 'Max HP', gTaken: 'Damage Taken',
@@ -513,6 +521,23 @@ var EN = {
     '준 피해 {p}%': 'Damage dealt {p}%',
     '쓰러진 횟수 {n}': 'Times down: {n}',
     '친구를 일으킨 횟수 {n}': 'Friend revived: {n}',
+    // 38단계: 결과 화면의 "결과 공유" 버튼과 복사되는 글
+    '📤 결과 공유': '📤 Share result',
+    '✔ 복사했어요': '✔ Copied',
+    '복사하지 못했어요': "Couldn't copy",
+    ' · 둘이서': ' · Co-op',
+    '{m}분 {s}초': '{m}:{s}',
+    '⏱ {t} 버텼다': '⏱ Survived {t}',
+    '👑 {t} 만에 쥐왕을 물리쳤다!': '👑 Beat the Rat King in {t}!',
+    '🐭 쥐 {n}마리 · Lv.{lv}': '🐭 {n} rats · Lv.{lv}',
+    '같이 해요 👉 {url}': 'Play 👉 {url}',
+    // 39단계: 도감 "바닥에서 줍는 것"
+    '바닥에서 줍는 것': 'Pickups',
+    '자석': 'Magnet',
+    '참치 주먹밥': 'Tuna Rice Ball',
+    '{s}초마다 · 화면의 쥐에게 {d} 피해': 'Every {s}s · {d} damage to rats on screen',
+    '{s}초마다 · 바닥의 젬이 전부 날아온다': 'Every {s}s · pulls in every gem on the ground',
+    '{s}초마다 · 체력 +{n} (바닥에 {m}개까지)': 'Every {s}s · +{n} HP (up to {m} on the ground)',
     'W A S D 로 움직이기': 'Move with W A S D',
     '방향키로 움직이기': 'Move with the arrow keys',
     '카드: 1P A · D · 스페이스 / 2P ← · → · 엔터': 'Cards: 1P A · D · Space / 2P ← · → · Enter',
@@ -757,6 +782,7 @@ var STR = {
   healPost: ' 회복합니다',
   pClaws: '공격력', pTuna: '최대 체력', pBell: '이동 속도',
   pWhisker: '젬 줍는 범위', pNap: '공격 주기', pClover: '코인',
+  pGrass: '초당 회복',       // 39단계 캣그라스
   // 26단계 — 가지·장비 효과 줄(treeEffectAt · gearEffectRows)
   tBoss: '보스 피해', tTaken: '받는 피해', tRevive: '부활', tTimes: '회',
   tRegen: '초당 체력', tMagnet: '자석 간격', tReroll: '다시 뽑기', tCoin: '코인',
@@ -793,6 +819,7 @@ var CONFIG = {
             boxes: 2,          // 상자는 동시에 최대 하나지만 여유를 둔다
             magnets: 2,        // 자석도 동시에 하나(magnetItem.maxAlive)지만 같은 이유로 여유를 둔다
             companions: 2,     // 고양이 친구는 한 마리지만 풀 규칙을 그대로 따른다
+            healItems: 2,      // 🍙 바닥에 동시에 최대 healItem.maxAlive(2)
             // 🍒 새총쥐의 빨간 열매(25단계). 동시 상한(ranged.maxShots 5)보다 넉넉히 잡아
             // "풀이 꽉 차서 조용히 못 쏘는" 경로가 구조상 안 열리게 한다.
             shots: 16 },
@@ -865,6 +892,13 @@ var CONFIG = {
               pickupRadius: 26, size: 30,
               maxAlive: 3,                           // 무한히 쌓아두지 못하게
               showSec: 0.45 },                       // 폭발 잔상 길이
+  /* 🍙 참치 주먹밥(39단계) — 밟으면 체력 +heal(최대 체력을 안 넘는다). everySec 마다 고양이 근처에 하나.
+     maxAlive 개가 바닥에 있으면 그 차례는 흘려보낸다(자석처럼 옮기지 않는다 — 남겨 둔 것은 아껴 둔 것이다).
+     위치는 회복템 전용 난수(healRoll)로 뽑는다 — world.random 도 보석 운(lootRoll)도 밀리지 않는다. */
+  healItem: { emoji: '\u{1F359}', everySec: 120,
+              nearMin: 160, nearMax: 380,
+              pickupRadius: 26, size: 30,
+              maxAlive: 2, heal: 20 },
   /* 보스 상자. 5분·10분 보스를 잡으면 그 자리에 떨어진다.
      15분 쥐왕은 최종전이라 없다 — 한 판에 진화는 최대 2개다.
 
@@ -988,9 +1022,10 @@ var CONFIG = {
             orbitRadius: 70, orbitRadiusPerLv: 6, ballRadius: 26,
             rotSpeed: 3.0,                // 초당 회전 각도(라디안)
             hitCooldownMs: 650 },         // 같은 적 재타격 간격 — 상시 고리를 얇게 유지한다
-    tornado: { kind: 'projectile', name: '토네이도', desc: '적을 밀어내며 굴러간다', emoji: '\u{1F32A}\u{FE0F}', maxLevel: 5,
-               // 굴러가며 반경 안(앞쪽)의 적을 가는 방향으로 밀어내고, 회오리 안에 머무는 동안 계속 때린다.
-               // (2026-11-21 까지는 끌어당겼다 — 보스가 고양이 쪽으로 끌려와서 바꿨다. _onPullCandidate 주석.)
+    tornado: { kind: 'projectile', name: '토네이도', desc: '적을 빨아들여 끌고 간다', emoji: '\u{1F32A}\u{FE0F}', maxLevel: 5,
+               // 굴러가며 앞쪽 부채꼴(좌우 pullConeDeg) · 반경 안의 적을 빨아들이고, 닿은 적은 붙잡아 사라질 때까지
+               // 끌고 가며 재타격 간격마다 때린다(2026-11-26 — 계획/토네이도-빨아들이기.md · _onPullCandidate 주석).
+               // (2026-11-21 ~ 11-26 은 앞쪽 반평면을 밀었다, 그 전에는 앞쪽 반평면을 끌어당겼다.)
                // 만렙 단일 DPS 는 발사 쿨타임이 아니라 **재타격 간격**으로 센다:
                //   18 × 2.0 ÷ 1.2 = 30.0
                // (끌어당기기만 하고 안 때리면 적이 회오리 안에 갇힌 채 무사해서 고장으로 보인다.
@@ -998,8 +1033,9 @@ var CONFIG = {
                damage: 18, cooldownMs: 2500, speed: 150, radius: 26, lifeSec: 3.0,
                counts: [1, 1, 1, 2, 2],   // 만렙 2발이 동시에 나간다
                spreadDeg: 30, pierce: 999,
-               pullRadius: 120,      // 이 안(앞쪽)의 적을 민다 — 이름은 끌어당기던 때의 것
-               pullSpeed: 90,        // 초당 이만큼 가는 방향으로 민다(보스는 안 민다)
+               pullRadius: 120,      // 이 안(앞쪽 부채꼴)의 적을 빨아들인다
+               pullSpeed: 90,        // 초당 이만큼 회오리 중심 쪽으로(보스도 — 주인 2026-11-26)
+               pullConeDeg: 60,      // 부채꼴의 반각 — 가는 방향 좌우 60도씩(총 120도)
                hitCooldownMs: 1200 },// 같은 적 재타격 간격 — DPS 를 정하는 값이다
     zap: { kind: 'chain', name: '정전기', desc: '맞은 적에서 근처 적으로 튄다', emoji: '\u{26A1}', maxLevel: 5,
            // 맞은 적에서 근처 적으로 튄다. 만렙 단일 DPS 26.7 (첫 대상 기준).
@@ -1011,15 +1047,20 @@ var CONFIG = {
            chainRange: 140,      // 다음 대상까지 이 거리 안이어야 튄다
            chainFalloff: 0.7,    // 연쇄 한 번마다 피해 배수
            showMs: 200 },
-    friend: { kind: 'companion', name: '고양이 친구', desc: '적에게 달려가 물고 돌아온다', emoji: '\u{1F408}', maxLevel: 5,
-              // 따라다니다 가장 가까운 적 하나에게 달려가 물고 돌아온다.
-              // 만렙 단일 DPS 33.3. 상시 발동이지만 한 번에 한 마리만 물기 때문에
-              // 우유+꼬리 같은 "빈틈없는 살상 원" 이 안 생긴다 — AC-7 로 실측 검증한다.
+    /* 39단계(계획/39-회복과-친구-리워크-명세.md 2절): 주인 고양이의 화면 안을 돌아다니며 사냥한다 — 물고 나서
+       돌아오지 않는다. 공격 주기마다 "덮치기" 한 번: 목표를 counts[레벨] 마리까지 한꺼번에 정하고 차례로 문다
+       (같은 덮치기에서 같은 쥐는 한 번 — 그래서 보스 화력은 예전 그대로다). 만렙 단일 DPS 33.3 그대로.
+       레벨마다 할 줄 아는 것: Lv2 지키기 · Lv3 골라 사냥 · Lv4 젬 물어오기 · Lv5 보스 먼저. 판단에 난수를 안 쓴다. */
+    friend: { kind: 'companion', name: '고양이 친구', desc: '화면 안을 돌며 쥐를 연달아 문다', emoji: '\u{1F408}', maxLevel: 5,
               damage: 20, cooldownMs: 1200,
-              followDist: 46,    // 플레이어 뒤 이 거리에 붙어 다닌다
-              moveSpeed: 300,    // 달려들 때·돌아올 때 속도 (플레이어 180보다 빠르다)
-              seekRange: 260,    // 이 안에 적이 있을 때만 달려든다
-              biteRadius: 16 },  // 이만큼 가까워지면 문다
+              counts: [1, 1, 2, 2, 3],   // 덮치기 한 번에 연달아 무는 수(레벨별)
+              moveSpeed: 300,    // 달리는 속도 (플레이어 180보다 빠르다)
+              biteRadius: 16,    // 이만큼 가까워지면 문다
+              screenMargin: 12,  // 주인 화면(viewHalfW × viewHalfH)의 가장자리에서 이만큼 안쪽에만 있는다
+              guardLv: 2, guardHpPct: 40, guardRadius: 90, guardCount: 4,   // 🛡️ 지키기: 내 체력 40% 이하 · 내 반경 90 안 쥐 4마리 이상
+              pickLv: 3, pickTypes: ['slinger', 'bomber'],                    // 🎯 골라 사냥: 이 쥐를 먼저
+              fetchLv: 4, fetchMinDist: 120, fetchRadius: 80, fetchScanSec: 0.25, // 💎 젬 물어오기
+              bossLv: 5 },                                                     // 👑 보스 먼저(보스 · 두목쥐)
   },
   /* 진화표. 무기가 5성이고 보스 상자를 먹으면 이 모양이 된다.
 
@@ -1074,14 +1115,16 @@ var CONFIG = {
                      160=2.23배 · 110=2.50배 · 80=0.93배(붕괴).
                      110 이 무한 유지를 깨면서(180초+ → 15~18초) 피해는 제일 높다. */
                rule: 'gale', radius: 2, pushPerSec: 110 },
-    tornado: { name: '태풍',          desc: '두 배로 크고 두 배로 밀어내고 두 배로 아프다',
+    tornado: { name: '태풍',          desc: '두 배로 크고 두 배로 빨아들이고 두 배로 아프다',
                damage: 2,   radius: 2,   pull: 2 },
     zap:     { name: '번개',          desc: '두 배로 튀고 두 배로 아프다',
                damage: 2,   chain: 2 },
     // 원래 "고양이 삼형제(3마리)" 였는데 companion 이 단일 필드라 담을 자리가 없다.
     // 한 무기 때문에 그 구조를 흔드는 대신 한 마리를 사납게 만든다(2026-08-10 결정).
-    friend:  { name: '들고양이',      desc: '더 자주, 더 멀리, 두 배로 문다',
-               damage: 2,   cooldown: 0.6,   seek: 1.6 }
+    // 39단계: seek(쫓는 거리)는 화면 안 자유 사냥이 되며 뜻이 없어졌다 → bites(연달아 무는 수 — 절대값) · speed(달리기 배수).
+    // 지킬 때 "하악!" — 덮치기를 시작할 때 주인 반경 howlRadius 안의 쥐를 howlPush 만큼 바깥으로 민다(난수 없음).
+    friend:  { name: '들고양이',      desc: '두 배로, 더 자주, 더 많이 문다',
+               damage: 2,   cooldown: 0.6,   bites: 4,   speed: 1.3,   howlRadius: 90, howlPush: 40 }
   },
   /* 진화를 훑는 고정 순서. for...in 은 엔진마다 순서가 달라 봇 재현성을 깬다.
      무기를 추가하고 여기 안 적으면 그 무기는 5성을 찍어도 상자가 헛탕이 된다 —
@@ -1095,7 +1138,11 @@ var CONFIG = {
     whisker: { name: '수염',     emoji: '\u{3030}️', maxLevel: 5, pickupPct: 20 },
     nap:     { name: '낮잠',     emoji: '\u{1F4A4}', maxLevel: 5, cooldownPct: 6,
                minMult: 0.7 },  // 5레벨 만렙에서도 원래 쿨타임의 70% 아래로는 안 내려간다
-    clover:  { name: '네잎클로버', emoji: '\u{1F340}', maxLevel: 5, coinPct: 15 }
+    clover:  { name: '네잎클로버', emoji: '\u{1F340}', maxLevel: 5, coinPct: 15 },
+    // 39단계: 🌱 캣그라스 — 체력이 늘 조금씩 찬다(초당 레벨 × regenPerSec). 상점의 숨 고르기와 더해진다(regenTick).
+    // 39단계 뒤 조정(2026-12-02): 0.1 → 0.06. 봇에서 최대 강화 스테이지 4·5 · 협동 강화 0 이 눈에 띄게 쉬워졌다
+    // (숨 고르기 위에 얹혀 판당 저절로 회복이 거의 두 배) — 주인 "지금 줄여 줘". Lv5 = 초당 0.3(숨 고르기 최대 0.5 보다 적다).
+    grass:   { name: '캣그라스',   emoji: '\u{1F331}', maxLevel: 5, regenPerSec: 0.06 }
   },
   level:   { slotsWeapon: 4, slotsPassive: 4, healAmount: 30, damagePerLvPct: 25,
              // 레벨업마다 최대 체력의 이만큼 회복. 이게 없으면 회복 수단이 사실상
@@ -1364,7 +1411,8 @@ var CONFIG = {
 
 /* 패시브를 적을 때 쓰는 고정 순서. CONFIG.passives 를 for...in 으로 돌면
    엔진마다 순서가 달라져 같은 판이 다른 문자열로 기록된다. */
-var PASSIVE_ORDER = ['claws', 'tuna', 'bell', 'whisker', 'nap', 'clover'];
+// 39단계: grass 를 맨 끝에 — 캣그라스를 안 든 판의 기록 문자열은 예전과 글자까지 같다(0 단계는 안 적는다).
+var PASSIVE_ORDER = ['claws', 'tuna', 'bell', 'whisker', 'nap', 'clover', 'grass'];
 
 /* 무기를 훑을 때 쓰는 고정 순서. CONFIG.weapons 를 for...in 으로 돌면 엔진마다
    순서가 달라져 같은 저장 데이터가 다른 화면·다른 결과를 낸다.
@@ -1374,7 +1422,7 @@ var WEAPON_IDS = ['claw', 'yarn', 'bone', 'laser', 'catnip', 'milk',
 
 /* 패시브를 화면에 늘어놓는 고정 순서. 도감이 쓴다 — for-in 은 엔진마다 순서가 달라
    같은 저장이 다른 화면을 낸다(WEAPON_IDS 와 같은 이유). */
-var PASSIVE_IDS = ['claws', 'tuna', 'bell', 'whisker', 'nap', 'clover'];
+var PASSIVE_IDS = ['claws', 'tuna', 'bell', 'whisker', 'nap', 'clover', 'grass'];   // 39단계: grass 는 맨 끝에(옛 순서를 안 민다)
 
 /* 딜량 측정용 칸 이름 (계획/13-딜량측정-명세.md). 무기 10종 + 핵폭탄(무기는 아니지만
    화면을 쓸어버리므로 빠지면 합계가 안 맞는다) + ?(이름 없이 들어온 호출을 담는 칸).
@@ -1860,6 +1908,8 @@ var PROJ_HIT_CAP = 64;
    "스폰 각도가 작으면 보석이 나온다" 같은 엉뚱한 상관이 생긴다. */
 var LOOT_SEED_DEFAULT = 0x2F6B1D3A;
 var LOOT_SEED_SALT = 0x5BD1E995;
+// 39단계: 🍙 회복템 줄기의 소금. 같은 씨앗에서 보석 줄기와 다른 수열이 나오게 다른 값을 섞는다.
+var HEAL_SEED_SALT = 0x1B873593;
 
 function projAlreadyHit(p, enemyStamp){
   if (p.hitN >= PROJ_HIT_CAP) return true;
@@ -1897,6 +1947,10 @@ function World(config, metaLevels, loadout){
              // 두 번째 공이 첫 번째의 간격에 걸려 아무 일도 안 일어난다.
              orbitCds: [0, 0, 0, 0],
              tornadoCd: 0, chainStamp: 0, beamStamp: 0, stamp: 0,
+             // 토네이도에 붙잡혔나(2026-11-26): grabP 붙잡은 투사체(풀 객체 참조) · grabStamp 그때 그 투사체의 stamp.
+             // 붙잡힘 = grabP !== null && grabP.active && grabP.stamp === grabStamp — 투사체가 사라지거나 슬롯이
+             // 다시 쓰이면 저절로 풀린다.
+             grabP: null, grabStamp: 0,
              // 🍒 새총쥐(25단계). ranged 는 CONFIG 의 그 쥐 ranged 객체 참조, 아니면 null.
              // shootCd: 다음 조준까지 남은 시간, aimT: 조준 중이면 남은 예고 시간(0 이면 조준 아님),
              // aimX·aimY: 조준을 시작한 순간 굳힌 방향, holding: 사거리 안에 멈춰 서 있는가.
@@ -1934,9 +1988,14 @@ function World(config, metaLevels, loadout){
      state 0 = 플레이어를 따라감, 1 = 목표에게 달려듦.
      target 참조만 붙들면 그 적이 죽어 풀로 돌아가고 같은 슬롯에 새 적이 스폰될 때
      엉뚱한 적을 물러 간다. 그래서 targetStamp 를 같이 들고 다니며 대조한다. */
+  /* 39단계: 덮치기 한 번의 목표 목록(q · qs — 길이 고정 6, 풀이 만들 때 한 번) · qn 몇 마리 · qi 지금 몇 번째 ·
+     act 지금 행동(0 사냥 · 1 지키기 · 2 골라 사냥 · 3 젬 물어오기 · 4 보스 먼저 — 셸이 머리 위 그림으로 보여 준다) ·
+     gem/gemT 젬 물어오기의 목표와 다시 찾기까지 남은 초. target/targetStamp 는 지금 달려가는 목표(= q[qi]). */
   this.companions = new Pool(config.pools.companions, function(){
     return { x: 0, y: 0, state: 0, target: null, targetStamp: 0,
-             weaponId: '', dmg: 0, owner: 0 };   // owner: 따라다니는 고양이(33단계)
+             weaponId: '', dmg: 0, owner: 0,   // owner: 따라다니는 고양이(33단계)
+             q: [null, null, null, null, null, null], qs: [0, 0, 0, 0, 0, 0], qn: 0, qi: 0,
+             act: 0, gem: null, gemT: 0 };
   });
   this.companion = null;   // 지금 살아 있는 동료 (없으면 null)
   this.enemyStamp = 0;     // 적 스폰 일련번호
@@ -1956,6 +2015,18 @@ function World(config, metaLevels, loadout){
      lootRandom: 테스트가 꽂는 함수. 있으면 lootState 대신 이걸 쓴다. */
   this.lootState = LOOT_SEED_DEFAULT;
   this.lootRandom = null;
+  /* 🍙 참치 주먹밥(39단계). 위치는 회복템 전용 난수 줄기(healState) — 보석 줄기와 같은 방식, 다른 소금.
+     world.random 도 lootRoll 도 안 건드리므로 주먹밥이 떨어져도 쥐 등장 · 카드 · 보석 운이 안 밀린다.
+     lastHealX · lastHealY: 마지막으로 주운 자리(셸이 "+20" 을 띄운다). */
+  this.healItems = new Pool(config.pools.healItems, function(){
+    return { x: 0, y: 0 };
+  });
+  this.healAcc = 0;
+  this.healItemsTaken = 0;
+  this.healState = (LOOT_SEED_DEFAULT ^ HEAL_SEED_SALT) | 0;
+  this.healRandom = null;
+  this.lastHealX = 0;
+  this.lastHealY = 0;
   this.boxes = new Pool(config.pools.boxes, function(){
     return { x: 0, y: 0 };
   });
@@ -2129,7 +2200,7 @@ function World(config, metaLevels, loadout){
   this.pendingChoices = 0;
   this.rolledChoices = null;   // 지금 떠 있는 3택 — rollChoices 가 채우고 applyChoice 가 비운다
   this.rerollLeft = config.level.rerollPerRun;   // 판당 다시 뽑기 남은 횟수
-  this.passives = { claws: 0, tuna: 0, bell: 0, whisker: 0, nap: 0, clover: 0 };
+  this.passives = { claws: 0, tuna: 0, bell: 0, whisker: 0, nap: 0, clover: 0, grass: 0 };   // 39단계: grass
 
   // 범위 판정용 공용 필드 — 호출마다 값을 채우고 콜백이 읽는다 (콜백은 여기서 한 번만 만든다)
   this._hitDmg = 0;
@@ -2216,44 +2287,69 @@ function World(config, metaLevels, loadout){
     self.damageEnemy(e, self._hitDmg, 'tail');   // 이 콜백은 fireOrbit 만 부른다
   };
 
-  /* 토네이도 밀어내기 콜백(예전 이름은 끌어당김 — 2026-11-21 에 방향을 뒤집었다, 아래 주석) — 피해를 주지 않고 좌표만 옮긴다.
-     damageEnemy 를 부르지 않으므로 격자 콜백 재진입 함정에 걸리지 않는다.
-     검사 중인 투사체는 _proj, 이번 프레임의 dt 는 _pullDt 로 전달한다. */
+  /* 토네이도 빨아들이기 · 끌고 가기 콜백(2026-11-26 — 계획/토네이도-빨아들이기.md) — 피해를 주지 않고 좌표만 옮긴다.
+     damageEnemy 를 부르지 않으므로 격자 콜백 재진입 함정에 걸리지 않는다. 난수를 안 쓰고 새 객체를 안 만든다.
+     검사 중인 투사체는 _proj, 이번 프레임의 dt 는 _pullDt 로 전달한다(투사체는 이번 프레임만큼 이미 움직였다).
+
+     지난 일:
+     - 2026-08-11 까지는 방향을 안 보고 반경 안을 다 끌었다 — 뒤의 쥐가 끌려오며 고양이를 통과해 때렸다
+       (사용자 신고 "뒤에 애들이 끌려오다가 나를 맞추는 경우가 엄청 많아", 실측 분당 맞는 38번 중 20번).
+       그래서 지나온 쪽(뒤)은 안 건드린다.
+     - 2026-11-21 ~ 11-26 은 앞쪽 반평면의 쥐를 가는 방향으로 **밀었다**(멀리 있는 보스가 고양이 쪽으로 끌려와서) —
+       주인: "밀기만 해서 실질적으로 애들이 피해를 입는게 없다".
+     지금(주인의 말 그대로 — "밀지 말고 빨아들인 다음에 경로로 데려가면 좋겠어 … 진행방향을 중심축으로 좌우 60도씩
+     총 120도 … 끌린 애들은 계속 끌고 가야해"):
+     ① 붙잡힌 쥐(e.grabP 가 이 회오리)는 회오리와 같이 움직이고 안쪽(반지름의 절반)까지 빨려 들어간다 — 늘 닿아 있어
+        재타격 간격마다 맞는다. 부채꼴 밖이 되어도 놓지 않는다. 회오리가 사라지면 그 자리에 놓인다(grabP 가 비활성).
+     ② 안 붙잡힌 쥐는 **앞쪽 부채꼴**(가는 방향 좌우 pullConeDeg) · 반경 안일 때만 중심 쪽으로 초당 pullSpeed 만큼
+        빨려 오고, 닿으면 붙잡힌다. 다른 회오리에 붙잡힌 쥐는 빼앗지 않는다.
+     ③ 보스 · 두목쥐도 똑같이 끌린다 — 주인: "보스도 끌려서 밀리게 해줘"(2026-11-26). 11-21 ~ 11-26 은 보스를
+        안 건드렸다(밀면 보스가 영영 못 다가와서).
+     칸 이름(pullRadius · pullSpeed · 진화표의 pull)은 "빨아들이는 범위 · 세기" 다. */
   this._pullDt = 0;
+  var pullCone = config.weapons && config.weapons.tornado && config.weapons.tornado.pullConeDeg;
+  this._pullCos = Math.cos((typeof pullCone === 'number' ? pullCone : 90) * Math.PI / 180);
   this._onPullCandidate = function(e){
     var p = self._proj;
     if (p === null || !p.active || !e.active) return;
     if (p.pullRadius <= 0) return;
-    var dx = p.x - e.x, dy = p.y - e.y;
+    var dt = self._pullDt;
+    var step = p.pullSpeed * dt;
+    var dx, dy, d, to;
+    // ① 이 회오리에 붙잡힌 쥐 — 같이 가고 안쪽으로 빨려 든다
+    if (e.grabP === p && e.grabStamp === p.stamp){
+      e.x += p.vx * dt;
+      e.y += p.vy * dt;
+      dx = p.x - e.x; dy = p.y - e.y;
+      d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 1e-6) return;
+      var inner = p.radius * 0.5;
+      to = d - step;
+      if (to < inner) to = inner < d ? inner : d;   // 안쪽 고리까지만(이미 안이면 그 자리)
+      var outer = p.radius + e.radius - 0.5;
+      if (to > outer) to = outer;                    // 늘 닿아 있게 — 재타격 간격마다 맞는다
+      e.x = p.x - dx / d * to;
+      e.y = p.y - dy / d * to;
+      return;
+    }
+    dx = p.x - e.x; dy = p.y - e.y;               // 쥐 → 회오리 중심
     var d2 = dx * dx + dy * dy;
     if (d2 > p.pullRadius * p.pullRadius || d2 < 1e-6) return;
-    /* 회오리가 **지나온 쪽** 의 적은 안 끈다.
-
-       예전에는 방향을 안 봐서 뒤에 있던 적까지 앞으로 끌어왔고, 그것들이 끌려오는
-       길에 플레이어를 그대로 통과했다. 사용자 신고(2026-08-11): "뒤에 애들이
-       끌려오다가 나를 맞추는 경우가 엄청 많아".
-       실측(태풍 만렙·적 30마리·60초·3씨드): 분당 38번 맞는 중 **20번(52%)** 이
-       끌려온 적이었다. 끌리는 적의 81% 가 뒤쪽이었다.
-       이 줄을 넣으면 분당 맞는 횟수 38 → 25, 피해 418 → 263 이다.
-
-       덤으로 태풍의 초당 딜이 789 → 451 이 되어 "2위의 2.4배" 였던 쏠림도 풀린다
-       (계획/20-무기밸런스-조사.md 발견 4). */
-    if ((e.x - p.x) * p.vx + (e.y - p.y) * p.vy < 0) return;
-    /* 2026-11-21 — **끌어당기지 않고 민다.**
-       예전에는 여기서 회오리 중심 쪽으로 끌었다. 회오리 앞쪽의 적만 끌므로 그 방향은 늘 고양이 쪽이다 —
-       사용자 신고: "멀리 있는 애들이 당겨져 와서 보스가 계속 끌려와 근접 딜이 박힌다. 당기는 건 없애고
-       밀려나는 효과만." 이제 같은 적(앞쪽 · 반경 안)을 **회오리가 가는 방향**으로 민다 = 고양이에게서 멀어진다.
-       미는 속도(pullSpeed 90)가 회오리(150)보다 느려서 회오리가 따라잡아 지나가며 때린다.
-       보스는 밀지 않는다(당기지도 않는다) — 태풍은 초당 180 으로 미는데 보스는 56~72 로 걷는다. 밀면 보스가
-       영영 못 다가와 보스전이 사라진다. 두목쥐는 보스가 아니라 밀린다.
-       칸 이름(pullRadius · pullSpeed · 진화표의 pull)은 그대로 둔다 — 뜻만 "미는 범위 · 미는 세기" 로 바뀌었다. */
-    var pt = self.config.enemies[e.typeId];
-    if (pt && pt.boss) return;
+    // 다른 회오리에 붙잡혀 있으면 안 건드린다
+    var g = e.grabP;
+    if (g !== null && g.active && g.stamp === e.grabStamp) return;
     var pv = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
     if (pv < 1e-6) return;
-    var step = p.pullSpeed * self._pullDt;
-    e.x += p.vx / pv * step;
-    e.y += p.vy / pv * step;
+    d = Math.sqrt(d2);
+    // ② 앞쪽 부채꼴만: (쥐 − 회오리)·v ≥ cos(반각) × 거리 × 속력
+    if (-(dx * p.vx + dy * p.vy) < self._pullCos * d * pv) return;
+    var m = step < d ? step : d;
+    e.x += dx / d * m;
+    e.y += dy / d * m;
+    if (d - m <= p.radius + e.radius){
+      e.grabP = p;
+      e.grabStamp = p.stamp;
+    }
   };
 
   // 투사체 충돌 판정 콜백 — 검사 중인 투사체는 _proj 로 전달한다
@@ -2300,7 +2396,22 @@ function World(config, metaLevels, loadout){
 }
 World.prototype.setRandom = function(fn){ this.random = fn; };
 // 보석 난수 씨앗을 정한다. 정수 상태 하나뿐이라 판 도중 객체를 안 만든다.
-World.prototype.setLootSeed = function(n){ this.lootState = ((n | 0) ^ LOOT_SEED_SALT) | 0; };
+// 39단계: 🍙 회복템 줄기도 같은 씨앗에서(다른 소금) 같이 심는다.
+World.prototype.setLootSeed = function(n){
+  this.lootState = ((n | 0) ^ LOOT_SEED_SALT) | 0;
+  this.healState = ((n | 0) ^ HEAL_SEED_SALT) | 0;
+};
+// 테스트용: 회복템 위치 난수를 꽂는다(lootRandom 과 같은 규칙).
+World.prototype.setHealRandom = function(fn){ this.healRandom = (typeof fn === 'function') ? fn : null; };
+/* 🍙 회복템 난수 한 번 — lootRoll 과 같은 mulberry32, 줄기만 다르다. 주먹밥 위치만 이것을 쓴다. */
+World.prototype.healRoll = function(){
+  if (this.healRandom) return this.healRandom();
+  var s = (this.healState + 0x6D2B79F5) | 0;
+  this.healState = s;
+  var t = Math.imul(s ^ (s >>> 15), 1 | s);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
 // 테스트용: [0,1) 을 돌려주는 함수를 꽂는다. null 이면 lootState 로 돌아간다.
 World.prototype.setLootRandom = function(fn){ this.lootRandom = (typeof fn === 'function') ? fn : null; };
 /* 보석 난수 한 번 — [0,1). mulberry32 를 정수 상태 위에서 그대로 돌린다(클로저·할당 없음).
@@ -2509,6 +2620,8 @@ World.prototype.spawnEnemy = function(typeId, x, y){
   e.slowT = 0;        e.slowPct = 0;
   for (var oi = 0; oi < e.orbitCds.length; oi++) e.orbitCds[oi] = 0;
   e.tornadoCd = 0;    // 토네이도 재타격 간격 (꼬리 회전의 orbitCds 와 같은 방식)
+  e.grabP = null;     // 토네이도 붙잡힘(2026-11-26) — 풀에서 다시 나온 쥐가 옛 붙잡힘을 물려받지 않게
+  e.grabStamp = 0;
   e.chainStamp = 0;   // 정전기 연쇄가 "이번 발동에 이미 골랐다" 를 찍는 자리
   e.beamStamp = 0;    // 레이저가 "이번 발동에 이미 맞혔다" 를 찍는 자리 (빔이 둘이라 필요하다)
   // 스폰마다 오르는 일련번호. 동료가 목표를 붙잡을 때 "이 슬롯이 아직 그 적인가"를
@@ -2776,7 +2889,8 @@ World.prototype.playerDown = function(){
 /* 숨 고르기(26단계) — 초당 regen 만큼 찬다. 재생이 없으면 아무것도 안 한다(줄 자체를 건너뛴다 —
    0 을 더하는 식이라도 빈 판의 계산 모양을 바꾸지 않으려고). 판이 끝난 프레임에는 안 찬다. */
 World.prototype.regenTick = function(dt){
-  var r = this.metaMult.regen;
+  // 39단계: 🌱 캣그라스(판 안 패시브)를 숨 고르기(영구)에 더한다. 둘 다 없으면 0 이라 예전처럼 줄을 건너뛴다.
+  var r = this.metaMult.regen + this.passives.grass * this.config.passives.grass.regenPerSec;
   if (!(r > 0) || this.gameOver || this.cleared) return;
   var p = this.player;
   p.hp += r * dt;
@@ -3054,7 +3168,7 @@ World.prototype.reset = function(starterId, stageId){
   this.fields.releaseAll();
   this.warns.releaseAll();
   var citems = this.companions.items;
-  for (var cj = 0; cj < citems.length; cj++) citems[cj].target = null;
+  for (var cj = 0; cj < citems.length; cj++) this.clearCompanionQueue(citems[cj]);   // 39단계: 목표 목록 · 젬 참조도 비운다
   this.companions.releaseAll();
   this.companion = null;
   this.enemyStamp = 0;
@@ -3065,6 +3179,12 @@ World.prototype.reset = function(starterId, stageId){
   this.magnetAcc = 0;
   this.magnetsTaken = 0;
   this.lootState = LOOT_SEED_DEFAULT;   // 꽂아 둔 lootRandom 은 setRandom 처럼 그대로 둔다
+  this.healItems.releaseAll();          // 39단계 🍙
+  this.healAcc = 0;
+  this.healItemsTaken = 0;
+  this.healState = (LOOT_SEED_DEFAULT ^ HEAL_SEED_SALT) | 0;   // 꽂아 둔 healRandom 은 그대로
+  this.lastHealX = 0;
+  this.lastHealY = 0;
   this.boxes.releaseAll();
   this.pendingEvolve = 0;
   this.boxesTaken = 0;
@@ -3079,6 +3199,7 @@ World.prototype.reset = function(starterId, stageId){
   this.revivesUsed = 0;
   this.passives.claws = 0; this.passives.tuna = 0; this.passives.bell = 0;
   this.passives.whisker = 0; this.passives.nap = 0; this.passives.clover = 0;
+  this.passives.grass = 0;   // 39단계
   this.coins = 0;
   // 시작 무기를 정한다. 모르는 값이 오면 쓰던 것을 그대로 둔다 —
   // shell 이 검증을 하더라도 core 혼자서 유효한 판을 만들 수 있어야 한다.
@@ -3507,7 +3628,7 @@ var WEAPON_FEATURE = {
   tail:    { label: '공전 반경', from: 'orbit'  },
   tornado: { label: '발사 수',   from: 'counts', unit: '발' },
   zap:     null,      // 연쇄 수·연쇄 범위가 레벨과 무관하다
-  friend:  null       // 탐지 범위가 레벨과 무관하다
+  friend:  { label: '연달아 물기', from: 'counts', unit: '마리' }   // 39단계: 덮치기 한 번에 무는 수
 };
 
 /* 진화표의 숫자를 도감에 띄울 때 붙일 이름표. **무기마다 손으로 적는다.**
@@ -3524,18 +3645,20 @@ var EVO_FEATURE = {
   catnip:  { damage: '공격력', radius: '폭발 범위' },
   milk:    {},                                        // 반경이 화면 크기라 배수가 없다
   tail:    { radius: '공전 반경', count: '공 개수' },
-  tornado: { damage: '공격력', radius: '회오리 크기', pull: '밀어냄' },
+  tornado: { damage: '공격력', radius: '회오리 크기', pull: '빨아들임' },
   zap:     { damage: '공격력', chain: '연쇄 횟수' },
-  friend:  { damage: '공격력', cooldown: '공격 주기', seek: '쫓는 거리' }
+  friend:  { damage: '공격력', cooldown: '공격 주기', bites: '연달아 물기', speed: '달리기' }   // 39단계: seek → bites · speed
 };
 
 /* 배수가 아니라 절대값이라 "×N" 으로 적으면 거짓말이 되는 항목들.
-   갈라지는 각도(35도)·미는 힘(초당 110px)이 그렇다. 설명(desc)이 대신 말한다. */
-var EVO_PLAIN = { splitDeg: true, pushPerSec: true };
+   갈라지는 각도(35도)·미는 힘(초당 110px)이 그렇다. 설명(desc)이 대신 말한다.
+   39단계: 들고양이의 "하악!" 반경 · 미는 거리도 같다. */
+var EVO_PLAIN = { splitDeg: true, pushPerSec: true, howlRadius: true, howlPush: true };
 
 /* 진화 항목을 훑는 고정 순서. for-in 은 엔진마다 순서가 달라 쓰지 않는다
-   (weaponOrder 와 같은 이유 — 여기서는 재현성이 아니라 도감 줄 순서가 걸린다). */
-var EVO_KEY_ORDER = ['damage', 'radius', 'width', 'count', 'chain', 'pull', 'cooldown', 'seek'];
+   (weaponOrder 와 같은 이유 — 여기서는 재현성이 아니라 도감 줄 순서가 걸린다).
+   39단계: 'seek' 를 빼고 'bites'(절대값 — "3 → 4") · 'speed'(배수)를 넣었다. */
+var EVO_KEY_ORDER = ['damage', 'radius', 'width', 'count', 'chain', 'pull', 'cooldown', 'bites', 'speed'];
 
 /* i18n — 영어 사전이 있으면 CONFIG 와 표시용 이름표의 name/desc/label 만 덮어쓴다.
    숫자(밸런스)는 절대 안 만진다. 사전에 없는 항목은 한국어 그대로 남는다.
@@ -3665,6 +3788,9 @@ World.prototype.evolutionRows = function(id){
     } else if (key === 'cooldown'){
       var cd = cfg.cooldownMs / 1000;
       out.push({ label: label, text: round1(cd) + STR.sec + ' → ' + round1(cd * v) + STR.sec });
+    } else if (key === 'bites'){
+      // 39단계: 연달아 무는 수는 배수가 아니라 진화하면 그 수가 된다(만렙 3 → 4)
+      out.push({ label: label, text: cfg.counts[cfg.counts.length - 1] + ' → ' + v });
     } else {
       out.push({ label: label, text: '×' + round1(v) });
     }
@@ -4074,8 +4200,12 @@ World.prototype.fireChain = function(id){
   buf.length = 0;   // 죽은 적 참조를 붙잡고 있지 않게 비운다
 };
 
-/* 고양이 친구 — 쿨타임이 찰 때마다 목표를 하나 잡는다.
-   동료가 없으면 이때 한 마리 불러낸다(무기를 얻자마자 화면에 나타난다). */
+/* 고양이 친구(39단계 — 계획/39-회복과-친구-리워크-명세.md 2절). 주인 고양이의 화면 안을 돌아다니며 사냥한다.
+   공격 주기가 찰 때마다 "덮치기" 한 번: 목표를 counts[레벨] 마리(진화하면 bites)까지 한꺼번에 정하고
+   updateCompanions 가 차례로 달려가 문다. 물고 나서 돌아오지 않는다. 동료가 없으면 이때 한 마리 불러낸다.
+   **난수를 안 쓴다** — 문턱(체력 · 쥐 수 · 거리)과 "가장 가까운 것"만, 거리가 같으면 풀의 앞 것.
+   목표는 참조 + stamp 로 들고 다닌다(죽어서 슬롯이 재활용된 쥐를 안 문다 — 예전과 같은 수법).
+   행동(act): 0 사냥 · 1 지키기(Lv2~) · 2 골라 사냥(Lv3~) · 3 젬 물어오기(Lv4~, 쉬는 동안) · 4 보스 먼저(Lv5~). */
 World.prototype.fireCompanion = function(id){
   var cfg = this.config.weapons[id];
   var c = this.companion;
@@ -4084,35 +4214,135 @@ World.prototype.fireCompanion = function(id){
     if (!c) return;                 // 풀이 꽉 찼으면 조용히 넘어간다
     // 풀이 객체를 재활용하므로 여기서 모든 필드를 빠짐없이 덮어쓴다
     c.x = this.player.x;  c.y = this.player.y;
-    c.state = 0;          c.target = null;   c.targetStamp = 0;
+    c.state = 0;          this.clearCompanionQueue(c);
     c.weaponId = id;      c.dmg = 0;
     c.owner = this.catTurn;   // 33단계 — 1인 판은 늘 0
+    c.act = 0;            c.gemT = 0;
     this.companion = c;
   }
   c.weaponId = id;
   c.dmg = this.weaponDamage(id);    // 발톱갈이·영구강화가 이 시점 값으로 반영된다
-  if (c.state === 1) return;        // 이미 달려드는 중이면 목표를 바꾸지 않는다
+  if (c.state === 1) return;        // 아직 덮치는 중이면 이번 차례는 넘어간다(예전과 같다)
 
-  // 가장 가까운 적 **하나**만 고른다 — 한 번에 한 마리다(AC-4).
-  // 격자가 아니라 선형 훑기다: 쿨타임 1.2초에 한 번뿐이고 aimAtNearest 도 같은 방식이다.
-  // 들고양이(진화)는 더 멀리 찾는다. seekRange 는 여기서만 쓰여 다른 경로가 없다.
-  var seek = cfg.seekRange * this.evoMult(id, 'seek');
-  var best = null, bestSq = seek * seek;
+  var ws = this.weapons[id];
+  var lv = ws ? ws.level : 1;
+  var evo = this.config.evolutions[id];
+  var n = (this.isEvolved(id) && evo && typeof evo.bites === 'number')
+          ? evo.bites : cfg.counts[Math.min(lv, cfg.counts.length) - 1];
+  if (n > c.q.length) n = c.q.length;
+  var p = this.player;
+  var hw = this.viewHalfW - cfg.screenMargin, hh = this.viewHalfH - cfg.screenMargin;
+  if (hw < 1) hw = 1;
+  if (hh < 1) hh = 1;
+
+  // 🛡️ 위험한가(Lv2~): 내 체력이 문턱 이하이거나 내 둘레에 쥐가 많다
+  var danger = false;
+  if (lv >= cfg.guardLv){
+    if (p.hp <= p.maxHp * cfg.guardHpPct / 100) danger = true;
+    else {
+      var near = 0, gr2 = cfg.guardRadius * cfg.guardRadius, items = this.enemies.items;
+      for (var i = 0; i < items.length && near < cfg.guardCount; i++){
+        var e = items[i];
+        if (!e.active) continue;
+        var ex = e.x - p.x, ey = e.y - p.y;
+        if (ex * ex + ey * ey <= gr2) near++;
+      }
+      if (near >= cfg.guardCount) danger = true;
+    }
+  }
+
+  c.qn = 0; c.qi = 0; c.gem = null;
+  var fx = c.x, fy = c.y, act = 0, pick;
+  for (var k = 0; k < n; k++){
+    pick = null;
+    if (danger) pick = this.friendNearest(c, cfg, p.x, p.y, hw, hh, 0);   // 나에게 가장 가까운 쥐부터
+    else {
+      if (k === 0 && lv >= cfg.bossLv){
+        pick = this.friendNearest(c, cfg, fx, fy, hw, hh, 2);
+        if (pick) act = 4;
+      }
+      if (pick === null && lv >= cfg.pickLv){
+        pick = this.friendNearest(c, cfg, fx, fy, hw, hh, 1);
+        if (pick && k === 0) act = 2;
+      }
+      if (pick === null) pick = this.friendNearest(c, cfg, fx, fy, hw, hh, 0);
+    }
+    if (pick === null) break;       // 화면 안에 더 물 쥐가 없다
+    c.q[c.qn] = pick;  c.qs[c.qn] = pick.stamp;  c.qn++;
+    fx = pick.x;  fy = pick.y;      // 둘째부터는 방금 고른 쥐에게 가장 가까운 쥐
+  }
+  if (c.qn === 0) return;           // 화면 안에 쥐가 없다 — 쉬면서 젬을 물어온다(updateCompanions)
+  c.act = danger ? 1 : act;
+  // 들고양이가 지킬 때 "하악!" — 내 둘레 쥐를 바깥으로 민다
+  if (danger && this.isEvolved(id) && evo && typeof evo.howlRadius === 'number') this.friendHowl(evo);
+  c.state = 1;
+  c.target = c.q[0];
+  c.targetStamp = c.qs[0];
+};
+
+/* 화면 네모(주인 ± hw · hh) 안에서 (fx, fy) 에 가장 가까운 쥐. 이번 덮치기에 이미 고른 쥐는 뺀다.
+   mode 0 아무 쥐 · 1 골라 사냥(pickTypes) · 2 보스 · 두목쥐. 선형 훑기다 — 공격 주기에 몇 번뿐이다. */
+World.prototype.friendNearest = function(c, cfg, fx, fy, hw, hh, mode){
+  var p = this.player, best = null, bestSq = Infinity;
   var items = this.enemies.items;
   for (var i = 0; i < items.length; i++){
     var e = items[i];
     if (!e.active) continue;
-    var dx = e.x - c.x, dy = e.y - c.y;
-    var d2 = dx * dx + dy * dy;
+    var ox = e.x - p.x, oy = e.y - p.y;
+    if (ox > hw || ox < -hw || oy > hh || oy < -hh) continue;
+    if (mode === 1 && cfg.pickTypes.indexOf(e.typeId) < 0) continue;
+    if (mode === 2 && e !== this.boss && !e.elite) continue;
+    var dup = false;
+    for (var j = 0; j < c.qn; j++) if (c.q[j] === e){ dup = true; break; }
+    if (dup) continue;
+    var dx = e.x - fx, dy = e.y - fy, d2 = dx * dx + dy * dy;
     if (d2 < bestSq){ bestSq = d2; best = e; }
   }
-  if (best === null) return;        // 사거리 안에 적이 없다 — 계속 따라다닌다
-  c.state = 1;
-  c.target = best;
-  c.targetStamp = best.stamp;
+  return best;
 };
 
-/* 동료를 옮기고, 목표에 닿으면 문다.
+/* 들고양이의 "하악!" — 주인 반경 howlRadius 안의 쥐를 바깥으로 howlPush 만큼 민다(난수 없음).
+   몸에 딱 붙어 방향이 없는 쥐는 그대로 둔다. */
+World.prototype.friendHowl = function(evo){
+  var p = this.player, r2 = evo.howlRadius * evo.howlRadius;
+  var items = this.enemies.items;
+  for (var i = 0; i < items.length; i++){
+    var e = items[i];
+    if (!e.active) continue;
+    var dx = e.x - p.x, dy = e.y - p.y, d2 = dx * dx + dy * dy;
+    if (d2 > r2 || d2 < 1e-6) continue;
+    var d = Math.sqrt(d2);
+    e.x += dx / d * evo.howlPush;
+    e.y += dy / d * evo.howlPush;
+  }
+};
+
+// 덮치기 목록 · 젬 목표를 비운다(죽은 쥐 · 젬을 붙잡고 있지 않게). reset 과 덮치기가 끝날 때 부른다.
+World.prototype.clearCompanionQueue = function(c){
+  for (var i = 0; i < c.q.length; i++){ c.q[i] = null; c.qs[i] = 0; }
+  c.qn = 0;  c.qi = 0;
+  c.target = null;  c.targetStamp = 0;
+  c.gem = null;
+};
+
+/* 💎 젬 물어오기의 목표: 화면 안 · 주인에게서 fetchMinDist 넘게 떨어진 · 아직 안 끌려가는 젬 중 친구에게 가장 가까운 것. */
+World.prototype.friendFarGem = function(c, cfg, hw, hh){
+  var p = this.player, best = null, bestSq = Infinity, min2 = cfg.fetchMinDist * cfg.fetchMinDist;
+  var items = this.gems.items;
+  for (var i = 0; i < items.length; i++){
+    var g = items[i];
+    if (!g.active || g.pull) continue;
+    var ox = g.x - p.x, oy = g.y - p.y;
+    if (ox > hw || ox < -hw || oy > hh || oy < -hh) continue;
+    if (ox * ox + oy * oy <= min2) continue;
+    var dx = g.x - c.x, dy = g.y - c.y, d2 = dx * dx + dy * dy;
+    if (d2 < bestSq){ bestSq = d2; best = g; }
+  }
+  return best;
+};
+
+/* 동료를 옮기고, 목표에 닿으면 문다. 덮치기가 끝나면 그 자리에 머문다(돌아오지 않는다).
+   쉬는 동안(Lv4~) 먼 젬에 달려가 그 둘레 젬을 주인에게 날려 보낸다. 어느 경우든 화면 네모 안으로 붙든다.
    damageEnemy 를 격자 콜백 밖에서 부르므로 재진입 함정에 걸리지 않는다. */
 World.prototype.updateCompanions = function(dt){
   var items = this.companions.items;
@@ -4122,36 +4352,76 @@ World.prototype.updateCompanions = function(dt){
     if (this.cats !== null && c.owner !== this.catTurn) continue;   // 협동(33단계): 지금 차례의 동료만
     var cfg = this.config.weapons[c.weaponId];
     if (!cfg) continue;
-    var dx, dy, d, step;
+    var p = this.player;
+    var hw = this.viewHalfW - cfg.screenMargin, hh = this.viewHalfH - cfg.screenMargin;
+    if (hw < 1) hw = 1;
+    if (hh < 1) hh = 1;
+    var step = cfg.moveSpeed * this.evoMult(c.weaponId, 'speed') * dt;
+    var dx, dy, d, t;
     if (c.state === 1){
-      var t = c.target;
-      // 목표가 죽었거나 그 슬롯을 다른 적이 물려받았으면 따라가기로 돌아온다
-      if (t === null || !t.active || t.stamp !== c.targetStamp){
-        c.state = 0;  c.target = null;  c.targetStamp = 0;
+      // 죽었거나 · 슬롯이 재활용됐거나 · 화면 밖으로 나간 목표는 건너뛴다
+      while (c.qi < c.qn){
+        t = c.q[c.qi];
+        if (t !== null && t.active && t.stamp === c.qs[c.qi]){
+          var ox = t.x - p.x, oy = t.y - p.y;
+          if (ox <= hw && ox >= -hw && oy <= hh && oy >= -hh) break;
+        }
+        c.q[c.qi] = null;  c.qi++;
+      }
+      if (c.qi >= c.qn){
+        c.state = 0;  this.clearCompanionQueue(c);
       } else {
+        t = c.q[c.qi];
+        c.target = t;  c.targetStamp = c.qs[c.qi];
         dx = t.x - c.x;  dy = t.y - c.y;
         d = Math.sqrt(dx * dx + dy * dy);
         if (d <= cfg.biteRadius + t.radius){
           this.damageEnemy(t, c.dmg, c.weaponId);          // 한 마리만 문다
-          c.state = 0;  c.target = null;  c.targetStamp = 0;
+          c.q[c.qi] = null;  c.qi++;
+          if (c.qi >= c.qn){ c.state = 0;  this.clearCompanionQueue(c); }
         } else {
-          step = cfg.moveSpeed * dt;
           if (step > d) step = d;
           c.x += dx / d * step;
           c.y += dy / d * step;
         }
-        continue;
+      }
+    } else {
+      // 쉬는 동안: 💎 젬 물어오기(Lv4~). 없으면 그 자리에 앉아 있다.
+      var ws = this.weapons[c.weaponId];
+      if (ws && ws.level >= cfg.fetchLv){
+        if (c.gem !== null && (!c.gem.active || c.gem.pull)) c.gem = null;
+        if (c.gem === null){
+          c.gemT -= dt;
+          if (c.gemT <= 0){ c.gemT = cfg.fetchScanSec; c.gem = this.friendFarGem(c, cfg, hw, hh); }
+        }
+        if (c.gem !== null){
+          c.act = 3;
+          var g = c.gem;
+          dx = g.x - c.x;  dy = g.y - c.y;
+          d = Math.sqrt(dx * dx + dy * dy);
+          if (d <= cfg.biteRadius){
+            // 닿았다 — 그 둘레 젬을 주인에게 날려 보낸다(자석과 같은 끌림 · 협동은 주인 고양이에게)
+            var fr2 = cfg.fetchRadius * cfg.fetchRadius, gitems = this.gems.items;
+            for (var gi = 0; gi < gitems.length; gi++){
+              var o = gitems[gi];
+              if (!o.active) continue;
+              var gx = o.x - g.x, gy = o.y - g.y;
+              if (gx * gx + gy * gy > fr2) continue;
+              o.pull = true;
+              if (this.cats !== null) o.pullBy = c.owner;
+            }
+            c.gem = null;
+          } else {
+            if (step > d) step = d;
+            c.x += dx / d * step;
+            c.y += dy / d * step;
+          }
+        }
       }
     }
-    // 따라가기 — 플레이어 뒤쪽 자리에 붙는다
-    dx = (this.player.x - this.facing.x * cfg.followDist) - c.x;
-    dy = (this.player.y - this.facing.y * cfg.followDist) - c.y;
-    d = Math.sqrt(dx * dx + dy * dy);
-    if (d < 1e-6) continue;
-    step = cfg.moveSpeed * dt;
-    if (step > d) step = d;
-    c.x += dx / d * step;
-    c.y += dy / d * step;
+    // 화면 네모 안으로 붙든다 — 주인이 움직여 네모가 밀리면 친구도 안쪽으로 밀려 들어온다
+    if (c.x > p.x + hw) c.x = p.x + hw; else if (c.x < p.x - hw) c.x = p.x - hw;
+    if (c.y > p.y + hh) c.y = p.y + hh; else if (c.y < p.y - hh) c.y = p.y - hh;
   }
 };
 
@@ -4190,7 +4460,7 @@ World.prototype.spawnProjectile = function(id, vx, vy, dmg, cfg){
   p.turnAt = cfg.boomerang ? cfg.lifeSec / 2 : 0;   // 0이면 직진만
   // 끌어당김·재타격이 없는 무기는 반드시 0 으로 덮어쓴다. 안 그러면 토네이도가 쓰던
   // 슬롯을 물려받은 털뭉치가 적을 빨아들이고 무한히 재타격한다(풀 잔존값).
-  // 태풍(tornado.pull) 은 범위와 세기를 함께 키운다.
+  // 태풍(tornado.pull) 은 빨아들이는 범위와 세기를 함께 키운다.
   p.pullRadius = (cfg.pullRadius || 0) * this.evoMult(id, 'pull');
   p.pullSpeed  = (cfg.pullSpeed  || 0) * this.evoMult(id, 'pull');
   p.hitCd = cfg.hitCooldownMs ? cfg.hitCooldownMs / 1000 : 0;   // 0 이면 "한 적당 한 번" 방식
@@ -4260,7 +4530,7 @@ World.prototype.updateProjectiles = function(dt){
     }
     if (p.life <= 0){ this.projectiles.release(p); continue; }
     this._proj = p;
-    // 밀어내기를 먼저 하고 그 다음에 때린다 — 밀린 자리로 충돌을 판정한다.
+    // 빨아들이기 · 끌고 가기를 먼저 하고 그 다음에 때린다 — 옮긴 자리로 충돌을 판정한다.
     if (p.pullRadius > 0){
       this._pullDt = dt;
       this.grid.forEachNear(p.x, p.y, p.pullRadius + this.maxEnemyR, this._onPullCandidate);
@@ -4459,6 +4729,9 @@ World.prototype.passiveEffectAt = function(id, lv){
   }
   if (id === 'clover' && typeof pc.coinPct === 'number')
     return { label: STR.pClover, text: '×' + (1 + lv * pc.coinPct / 100).toFixed(2) };
+  // 39단계: 초당 회복 +0.06 → +0.12. 소수 둘째 자리까지 적는다 — 한 자리로 자르면 "+0.1 → +0.1" 이 된다
+  if (id === 'grass' && typeof pc.regenPerSec === 'number')
+    return { label: STR.pGrass, text: '+' + Math.round(lv * pc.regenPerSec * 100) / 100 };
   return null;
 };
 
@@ -4868,6 +5141,51 @@ World.prototype.updateMagnets = function(dt){
   }
 };
 
+/* 🍙 참치 주먹밥을 고양이 근처에 떨어뜨린다(39단계). nukeTick · magnetTick 과 같은 틀 · 같은 가드.
+   다른 점: 위치는 회복템 줄기(healRoll)로 뽑고, 꽉 찼으면(maxAlive) 그 차례는 흘려보낸다. */
+World.prototype.healTick = function(dt){
+  if (this.benchMode) return;
+  if (this.gameOver || this.cleared) return;
+  var cfg = this.config.healItem;
+  this.healAcc += dt;
+  var guard = 0;
+  while (this.healAcc >= cfg.everySec - 1e-9 && guard++ < 100){
+    this.healAcc -= cfg.everySec;
+    if (this.healItems.activeCount >= cfg.maxAlive) continue;
+    var it = this.healItems.spawn();
+    if (!it) continue;
+    var ang = this.healRoll() * Math.PI * 2;
+    var dist = cfg.nearMin + this.healRoll() * (cfg.nearMax - cfg.nearMin);
+    it.x = this.player.x + Math.cos(ang) * dist;
+    it.y = this.player.y + Math.sin(ang) * dist;
+    if (this.cats !== null) this.clampToArena(it);
+  }
+};
+
+/* 🍙 밟았는지 검사한다. 밟으면 체력 +heal(최대 체력까지). 가드는 updateMagnets 와 같다.
+   협동: 서 있는 고양이마다 useCat 으로 부른다 — 주운 고양이(this.player)가 회복한다. */
+World.prototype.updateHealItems = function(dt){
+  if (this.gameOver || this.cleared) return;
+  if (this.benchMode) return;
+  if (this.healItems.activeCount === 0) return;
+  var cfg = this.config.healItem;
+  var p = this.player;
+  var eat = cfg.pickupRadius + this.config.player.radius;
+  var items = this.healItems.items;
+  for (var i = 0; i < items.length; i++){
+    var it = items[i];
+    if (!it.active) continue;
+    var dx = p.x - it.x, dy = p.y - it.y;
+    if (dx * dx + dy * dy > eat * eat) continue;
+    p.hp += cfg.heal;
+    if (p.hp > p.maxHp) p.hp = p.maxHp;
+    this.lastHealX = it.x;
+    this.lastHealY = it.y;
+    this.healItems.release(it);
+    this.healItemsTaken++;
+  }
+};
+
 /* 보스를 잡은 자리에 상자를 떨어뜨린다. 난수를 안 쓴다 —
    여기서 한 번이라도 쓰면 이후 모든 스폰·드롭이 밀려 기준선 비교가 깨진다. */
 World.prototype.dropBossBox = function(x, y){
@@ -5042,6 +5360,8 @@ World.prototype.update = function(dt){
   this.updateNukes(dt);
   this.magnetTick(dt);
   this.updateMagnets(dt);
+  this.healTick(dt);        // 🍙 39단계 — 자석 다음(회복템 줄기만 쓴다)
+  this.updateHealItems(dt);
   this.updateBoxes(dt);
 };
 
@@ -5090,12 +5410,14 @@ World.prototype.updateCoop = function(dt){
     this.updateWarns(dt);
     this.nukeTick(dt);
     this.magnetTick(dt);
+    this.healTick(dt);         // 🍙 39단계 — 기준 고양이 둘레
     this.spawnTurn = 1 - this.spawnTurn;
     for (k = 0; k < 2; k++){
       this.useCat(k);
       if (this.down !== 0) continue;
       this.updateNukes(dt);
       this.updateMagnets(dt);
+      this.updateHealItems(dt);
       this.updateBoxes(dt);
     }
   } finally {
@@ -6384,12 +6706,19 @@ var PASSIVE_SPRITES = {
     '..gGGGGGGGGGGg..','...gGGGGGGGGg...','....gGGGGGGg....','.....gGGGGg.....',
     '.....gGGGGg.....','....gGGGGGGg....','...gGGGGGGGGg...','..gGGGGGGGGGGg..',
     '.gGGGGGggGGGGGg.','.gGGGGg..gGGGGg.','..gGGg....gGGg..','...gg..GG..gg...'
+  ],
+  // 39단계: 캣그라스 🌱 초당 회복 — 나무 화분(상자 색 b · B)에 심은 고양이 풀 다발. 잎은 캣닢 초록(g · G).
+  grass: [
+    '..g.....g....g..','..g..g..g...gG..','.gG..g..Gg..gG..','.gG..gg.Gg.gG...',
+    '.gG..gG.Gg.gG...','..gG.gG.gGgG..g.','..gG.gG..gGg.gG.','g.gG.gG..gG..gG.',
+    'gG.gGgG..gG.gG..','.gG.gGgG.gG.gG..','.gG.gGgG.gGgG...','..gGgGgGgGgG....',
+    '...gGgGgGgG.....','.BBBBBBBBBBBBB..','..BbbbbbbbbbB...','...BBBBBBBBB....'
   ]
 };
 
 /* 훑는 고정 순서(for...in 금지). core 의 PASSIVE_IDS 와 같아야 하고,
    패시브를 추가하고 그림을 안 그리면 테스트가 여기서 걸린다. */
-var PASSIVE_SPRITE_IDS = ['claws','tuna','bell','whisker','nap','clover'];
+var PASSIVE_SPRITE_IDS = ['claws','tuna','bell','whisker','nap','clover','grass'];
 
 /* 적 typeId → 어떤 그림을 어떤 색으로, 좌우를 뒤집을지.
    tint 는 PAL_MOB 위에 덮어쓸 글자만 적는다. */
@@ -7129,6 +7458,36 @@ var BLAST_COLOR = { catnip: '#9ae86a', nuke: '#ffcf5a' };
 // ☢️ 핵폭탄 아이템 글자 크기 — render() 마다 문자열을 새로 이어붙이지 않도록 한 번만 만든다.
 var NUKE_FONT = CONFIG.nukeItem.size + 'px serif';
 var MAGNET_FONT = CONFIG.magnetItem.size + 'px serif';   // 🧲 같은 이유로 한 번만 만든다
+/* 39단계: 🍙 주먹밥 · "+20" · 친구의 행동 그림(🐾 🛡️ 🎯 💎 👑)은 **처음 쓸 때** 한 번 구워 drawImage 만 한다.
+   시작할 때 미리 구우면 캔버스가 먼저 생겨 다른 그림의 번호가 밀리고 35단계 지문(1인 화면)이 전부 달라진다. */
+var HEAL_POP_SEC = 0.8;
+var healShownAt = -1;   // 주먹밥을 주운 판 시각(초). -1 = 없음. pollSoundTriggers 가 적는다
+var healItemImg = null, healPopImg = null;
+var FRIEND_ACT_EMOJI = ['\u{1F43E}', '\u{1F6E1}\u{FE0F}', '\u{1F3AF}', '\u{1F48E}', '\u{1F451}'];
+var friendActImg = [null, null, null, null, null];
+function bakeEmoji(emoji, px, badge){
+  var c = document.createElement('canvas');
+  c.width = c.height = px * 2;   // 2배로 굽고 1배로 그린다(고해상 화면에서 덜 뭉개진다)
+  var x = c.getContext('2d');
+  if (badge){ x.fillStyle = 'rgba(0,0,0,0.55)'; x.beginPath(); x.arc(px, px, px - 1, 0, Math.PI * 2); x.fill(); }
+  x.font = Math.round(px * (badge ? 1.15 : 1.7)) + 'px serif';
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(emoji, px, px + 1);
+  return c;
+}
+function healItemImage(){ if (!healItemImg) healItemImg = bakeEmoji(CONFIG.healItem.emoji, CONFIG.healItem.size, false); return healItemImg; }
+function friendActImage(a){ if (!friendActImg[a]) friendActImg[a] = bakeEmoji(FRIEND_ACT_EMOJI[a], 12, true); return friendActImg[a]; }
+function healPopImage(){
+  if (!healPopImg){
+    var c = document.createElement('canvas'); c.width = 88; c.height = 44;
+    var x = c.getContext('2d');
+    x.font = 'bold 32px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.lineWidth = 6; x.strokeStyle = 'rgba(0,0,0,0.6)'; x.strokeText('+' + CONFIG.healItem.heal, 44, 23);
+    x.fillStyle = '#7fe08a'; x.fillText('+' + CONFIG.healItem.heal, 44, 23);
+    healPopImg = c;
+  }
+  return healPopImg;
+}
 /* 별 모양 보석의 꼭짓점(바깥 5 · 안쪽 5, 반지름 1 기준). render() 마다 삼각함수를 다시
    돌리지 않게 시작할 때 한 번만 만든다. 위쪽 꼭짓점부터 시계 방향. */
 var STAR_X = [], STAR_Y = [];
@@ -7515,13 +7874,32 @@ var BASE_ICON_IMG = {};   // HUD 용 캔버스(canvas 에 그린다). 열 무기
 
 /* 22단계: 패시브 아이콘. 카드·도감에서만 쓴다(패시브는 필드에 안 나온다). */
 var PASSIVE_ICON = {};
+/* 39단계: 나중에 더한 패시브(캣그라스)의 그림은 **처음 읽을 때** 굽는다. 시작할 때 구우면 캔버스가 하나 더 생겨
+   그 뒤에 만드는 그림들의 번호가 밀리고, 35단계 지문(1인 화면의 그리기 기록)이 그림은 같은데 번호만 달라 깨진다.
+   읽는 쪽(카드 · 도감)은 PASSIVE_ICON[id] 그대로다 — 읽는 순간 구워서 보통 칸으로 바꿔 둔다. */
+var PASSIVE_ICON_LAZY = ['grass'];
 (function bakePassiveArt(){
   if (!ART.PASSIVE_SPRITE_IDS || !ART.PASSIVE_SPRITES || !ART.WEAPON_PALETTE) return;
+  function bakeOne(id){
+    var rows = ART.PASSIVE_SPRITES[id];
+    if (!validDecorRows(rows)) return undefined;   // 한 장이 망가져도 나머지는 살린다
+    try { return bakeFrame(rows, ART.WEAPON_PALETTE, null).toDataURL(); }
+    catch (e) { return undefined; }
+  }
   for (var i = 0; i < ART.PASSIVE_SPRITE_IDS.length; i++){
-    var id = ART.PASSIVE_SPRITE_IDS[i], rows = ART.PASSIVE_SPRITES[id];
-    if (!validDecorRows(rows)) continue;   // 한 장이 망가져도 나머지는 살린다
-    try { PASSIVE_ICON[id] = bakeFrame(rows, ART.WEAPON_PALETTE, null).toDataURL(); }
-    catch (e) {}
+    var id = ART.PASSIVE_SPRITE_IDS[i];
+    if (PASSIVE_ICON_LAZY.indexOf(id) >= 0){
+      (function(lid){
+        Object.defineProperty(PASSIVE_ICON, lid, { configurable: true, enumerable: true, get: function(){
+          var v = bakeOne(lid);
+          Object.defineProperty(PASSIVE_ICON, lid, { value: v, writable: true, enumerable: true, configurable: true });
+          return v;
+        } });
+      })(id);
+      continue;
+    }
+    var url = bakeOne(id);
+    if (url !== undefined) PASSIVE_ICON[id] = url;
   }
 })();
 
@@ -8051,6 +8429,28 @@ function renderView(camX, camY){
     ctx.fillText(CONFIG.magnetItem.emoji, mgx, mgy + mgBob);
   }
 
+  /* 🍙 참치 주먹밥(39단계) — 자석 다음. 자석과 엇박자로 살짝 뜬다. 그림은 처음 쓸 때 한 번 굽는다.
+     바닥에 없으면 아무것도 안 부른다 — 35단계 지문(1인 화면의 그리기 기록)이 주먹밥 없는 장면에서 그대로이게. */
+  if (world.healItems.activeCount > 0){
+    var hlImg = healItemImage(), hlHalf = CONFIG.healItem.size / 2;
+    var hlitems = world.healItems.items;
+    var hlBob = Math.sin(world.elapsed * 3 + 1.5) * 3;
+    for (var hli = 0; hli < hlitems.length; hli++){
+      var hl = hlitems[hli];
+      if (!hl.active) continue;
+      var hlx = hl.x - camX, hly = hl.y - camY;
+      if (hlx < -CULL || hly < -CULL || hlx > viewW + CULL || hly > viewH + CULL) continue;
+      ctx.drawImage(hlImg, hlx - hlHalf, hly - hlHalf + hlBob, CONFIG.healItem.size, CONFIG.healItem.size);
+    }
+  }
+  // 주운 자리에서 "+20" 이 떠오르며 사라진다(HEAL_POP_SEC 동안)
+  if (healShownAt >= 0 && world.elapsed - healShownAt < HEAL_POP_SEC && world.elapsed >= healShownAt){
+    var hk = (world.elapsed - healShownAt) / HEAL_POP_SEC, hpImg = healPopImage();
+    ctx.globalAlpha = 1 - hk;
+    ctx.drawImage(hpImg, world.lastHealX - camX - 22, world.lastHealY - camY - 34 - hk * 24, 44, 22);
+    ctx.globalAlpha = 1;
+  }
+
   /* 🎁 보스 상자 — 보스를 잡은 직후는 화면이 거의 비어 있어서, 가만히 놓인 그림
      하나는 배경 장식으로 보고 지나치기 쉽다. 위아래로 떠오르게 하고 뒤에서
      금빛 고리가 뛰게 해서 "이건 주우라고 놓은 것" 을 만든다.
@@ -8343,6 +8743,9 @@ function renderView(camX, camY){
     var cmEvo = coopCats === null ? world.isEvolved('friend')                       // 33단계: 협동은 주인 것
                                   : coopCats[cm.owner].evolved.friend === true;
     catFrame(cmEvo ? 'feral' : 'friend', 24, cmx, cmy);
+    // 39단계: 지금 하는 행동을 머리 위에(덮치는 중 · 젬 물어오는 중일 때만)
+    if (cm.state === 1 || cm.gem !== null)
+      ctx.drawImage(friendActImage(cm.state === 1 ? cm.act : 3), cmx - 12, cmy - 34, 24, 24);
   }
 
   // 고양이 (아트 교체 지점)
@@ -8908,7 +9311,7 @@ var stageJustUnlocked = false;
 
 /* 기록을 받는 서버. 게임과 분리돼 있어서, 이 주소가 죽어도 게임은 멀쩡하다. */
 var RECORD_URL = 'https://nyang-api.sayingfuture.workers.dev/api/run';
-var GAME_VERSION = 'ef25c659';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
+var GAME_VERSION = 'eaed34a2';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
 // GAME_VERSION 은 IIFE 안에서 선언돼 콘솔에서 안 보인다. 배포가 반영됐는지
 // 확인할 유일한 방법이 "콘솔에서 버전 읽기"라서, window 에 따로 붙여둔다.
 window.게임버전 = GAME_VERSION;
@@ -9692,6 +10095,80 @@ function coopReportHtml(){
   }
   return out + '</div>';
 }
+/* 38단계: "결과 공유"(계획/38-결과공유-명세.md). 글은 shareText 가 만들고(DOM 없음 — 테스트가 직접 부른다),
+   shareResult 가 폰이면 공유 창 · 아니면 복사한다. 주소는 이 상수 하나 — 크레이지게임즈 빌드가 빈칸으로 바꾸고,
+   빈칸이면 마지막 줄을 뺀다(그 사이트에는 바깥 주소를 넣지 않는다). */
+var SHARE_URL = 'https://nyejun.com/cat/';
+function shareComma(n){ return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+// 가진 무기(얻은 순서, 최대 4개) 한 줄. 진화한 무기는 진화 이름 + ✨(레벨 대신).
+function shareWeapons(me){
+  var ws = [];
+  for (var i = 0; i < me.weaponOrder.length && ws.length < 4; i++){
+    var id = me.weaponOrder[i], wc = CONFIG.weapons[id];
+    if (!wc || !me.weapons[id]) continue;
+    ws.push(me.evolved[id] === true && CONFIG.evolutions[id] ? wc.emoji + CONFIG.evolutions[id].name + '✨'
+                                                             : wc.emoji + wc.name + ' Lv.' + me.weapons[id].level);
+  }
+  return ws.join(' · ');
+}
+function shareText(w, cleared){
+  var total = Math.floor(w.elapsed), mm = Math.floor(total / 60), ss = total % 60;
+  var t = TF('{m}분 {s}초', { m: mm, s: (ss < 10 ? '0' : '') + ss });
+  var st = CONFIG.stages[w.stage] ? CONFIG.stages[w.stage].name : '';
+  var lines = ['\u{1F431} ' + T('냥서바이버') + (st ? ' · ' + st : '') + (w.cats ? T(' · 둘이서') : '')];
+  lines.push(cleared ? TF('👑 {t} 만에 쥐왕을 물리쳤다!', { t: t }) : TF('⏱ {t} 버텼다', { t: t }));
+  lines.push(TF('🐭 쥐 {n}마리 · Lv.{lv}', { n: shareComma(w.kills), lv: w.level }));
+  if (w.cats){
+    lines.push('1P ' + shareWeapons(w.cats[0]));
+    lines.push('2P ' + shareWeapons(w.cats[1]));
+  } else lines.push(shareWeapons(w));
+  if (SHARE_URL) lines.push(TF('같이 해요 👉 {url}', { url: SHARE_URL }));
+  return lines.join('\n');
+}
+function shareBtnHtml(){ return '<br><button type="button" class="shareBtn">' + T('📤 결과 공유') + '</button>'; }
+// 결과 화면이 overlayStat 을 다시 그린 뒤 부른다 — 버튼은 overlayStat 안에 있어 다른 화면이 그 칸을 비우면 같이 사라진다.
+function wireShareBtn(cleared){
+  var btn = overlayStat.querySelector('.shareBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function(){ shareResult(btn, shareText(world, cleared)); });
+}
+function shareResult(btn, text){
+  var label = btn.textContent;
+  function show(ok){
+    btn.textContent = ok ? T('✔ 복사했어요') : T('복사하지 못했어요');
+    if (ok) btn.classList.add('done');
+    setTimeout(function(){ if (btn.isConnected){ btn.textContent = label; btn.classList.remove('done'); } }, 1800);
+  }
+  // 클립보드를 못 쓰는 브라우저(옛것 · 권한 없는 iframe)용 옛 방법: 숨은 글상자를 골라 복사
+  function oldCopy(){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function copy(){
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ show(true); }, function(){ show(oldCopy()); });
+        return;
+      }
+    } catch (e) {}
+    show(oldCopy());
+  }
+  // 폰(터치 화면 + 공유 창 지원): 공유 창. 사람이 닫으면(AbortError) 아무것도 안 하고, 다른 실패면 복사로 넘어간다.
+  try {
+    if (navigator.share && (navigator.maxTouchPoints || 0) > 0){
+      navigator.share({ text: text }).then(null, function(e){ if (!e || e.name !== 'AbortError') copy(); });
+      return;
+    }
+  } catch (e) {}
+  copy();
+}
 /* "스테이지 N이/가 열렸습니다". 조사는 번호 끝자리의 한국어 발음으로 고른다
    (영·일·삼·육·칠·팔 → 이, 이·사·오·구 → 가). 영어는 둘 다 'Stage {n} unlocked'. */
 var STAGE_JOSA = ['이', '이', '가', '이', '가', '가', '이', '이', '이', '가'];
@@ -9731,9 +10208,11 @@ function showGameOver(){
                           TF('최종 레벨 {n}', { n: world.level }) + '<br>' +
                           TF('\u{1FA99} 이번 판 {n} (모은 코인 {t})',
                              { n: Math.floor(world.coins), t: Save.get().coins }) +
+                          shareBtnHtml() +   // 38단계: 코인 줄 바로 밑에 "결과 공유"
                           // 36단계: 협동은 코인 줄 아래에 성적표 두 칸(시안대로 — 시간 · 처치 · 레벨 · 코인 다음)
                           (world.cats ? coopReportHtml() : bestLine() +
                           damageBreakdownHtml(world) + achievementsLineHtml(lastEarnedAchievements));
+  wireShareBtn(false);
   resultStageCard();
   rerollBtn.style.display = 'none';
   overlayBtn.style.display = 'block';
@@ -9754,8 +10233,10 @@ function showCleared(){
                           TF('최종 레벨 {n}', { n: world.level }) + '<br>' +
                           TF('\u{1FA99} 이번 판 {n} (모은 코인 {t})',
                              { n: Math.floor(world.coins), t: Save.get().coins }) +
+                          shareBtnHtml() +   // 38단계: 코인 줄 바로 밑에 "결과 공유"
                           (world.cats ? coopReportHtml() : bestLine() +   // 34단계: 협동은 코인 줄까지 · 36단계: 그 아래 성적표
                           damageBreakdownHtml(world) + achievementsLineHtml(lastEarnedAchievements));
+  wireShareBtn(true);
   resultStageCard();
   rerollBtn.style.display = 'none';
   overlayBtn.style.display = 'block';
@@ -10179,6 +10660,13 @@ function codexPassives(){
   if (nap && typeof nap.minMult === 'number')
     codexNote(TF('\u{1F4A4} 낮잠은 아무리 올려도 공격 주기가 원래의 <b>×{n}</b> 아래로는 안 내려갑니다.',
                  { n: nap.minMult.toFixed(2) }));
+  // 39단계: 바닥에서 줍는 것 셋(☢️ 🧲 🍙) — 주먹밥이 들어오며 한자리에 모았다. 숫자는 CONFIG 그대로(자석 간격은 자석 달인 전)
+  codexSection(T('바닥에서 줍는 것'));
+  var nk = CONFIG.nukeItem, mgc = CONFIG.magnetItem, hi = CONFIG.healItem;
+  codexRow(nk.emoji + ' ' + T('핵폭탄'), TF('{s}초마다 · 화면의 쥐에게 {d} 피해', { s: nk.everySec, d: nk.damage }), true);
+  codexRow(mgc.emoji + ' ' + T('자석'), TF('{s}초마다 · 바닥의 젬이 전부 날아온다', { s: mgc.everySec }), true);
+  codexRow(hi.emoji + ' ' + T('참치 주먹밥'), TF('{s}초마다 · 체력 +{n} (바닥에 {m}개까지)',
+                                               { s: hi.everySec, n: hi.heal, m: hi.maxAlive }), true);
 }
 
 /* 상점. 결과 화면·시작 화면에서 들어오고, 나가면 연 곳으로 돌아간다(shopOrigin).
@@ -10760,6 +11248,7 @@ var lastDmgTotal = 0;
 var lastBossAlive = false;
 var lastBoxesTaken = 0;   // 🎁 상자를 먹은 횟수 — 늘어난 프레임에 소리를 낸다
 var lastMagnetsTaken = 0;   // 🧲 자석을 먹은 횟수 — 같은 방식
+var lastHealItemsTaken = 0; // 🍙 주먹밥을 먹은 횟수(39단계) — 같은 방식
 var lastRevivesUsed = 0;    // 💫 아홉 목숨을 쓴 횟수(26단계) — 같은 방식
 var lastBombsExploded = 0;  // 💣 터진 도화선 수(29단계) — 같은 방식
 var reviveShownAt = -1;     // 부활한 판 시각(초). HUD 가 그 뒤 무적 시간 동안 문구를 띄운다. -1 = 없음
@@ -10776,6 +11265,8 @@ function syncSoundTrackers(){
   // "상자 먹는 소리" 가 한 번 울린다(보스 등장 소리를 여기서 맞추는 것과 같은 이유).
   lastBoxesTaken = world.boxesTaken;
   lastMagnetsTaken = world.magnetsTaken;   // 🧲 상자와 같은 이유로 같이 맞춘다
+  lastHealItemsTaken = world.healItemsTaken;   // 🍙 39단계 — 같은 이유
+  healShownAt = -1;
   // 💫 같은 이유 — 이어받은 판의 부활을 "방금" 으로 착각하지 않게. 34단계: 협동은 아홉 목숨이 고양이마다라 두 묶음의 합
   lastRevivesUsed = world.cats ? world.cats[0].revivesUsed + world.cats[1].revivesUsed : world.revivesUsed;
   lastBombsExploded = world.bombsExploded; // 💣 같은 이유
@@ -10804,6 +11295,10 @@ function pollSoundTriggers(now){
   // 🧲 자석을 먹었다. 새 소리를 만들지 않고 상자 소리를 같이 쓴다(24단계 명세).
   if (world.magnetsTaken > lastMagnetsTaken) Sound.boxPick();
   lastMagnetsTaken = world.magnetsTaken;
+
+  // 🍙 주먹밥을 먹었다(39단계). 새 소리 없이 상자 소리를 쓰고, 주운 자리에 "+20" 을 띄운다.
+  if (world.healItemsTaken > lastHealItemsTaken){ Sound.boxPick(); healShownAt = world.elapsed; }
+  lastHealItemsTaken = world.healItemsTaken;
 
   // 💫 아홉 목숨으로 일어났다(26단계). 새 소리 없이 상자 소리를 쓰고, HUD 가 무적 동안 문구를 띄운다.
   // 34단계: 협동은 두 묶음의 합(World 칸은 1P 것뿐이라 2P 가 써도 안 늘어난다)
