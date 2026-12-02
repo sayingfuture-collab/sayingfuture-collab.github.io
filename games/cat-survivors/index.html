@@ -90,6 +90,18 @@ body{touch-action:none;user-select:none;-webkit-user-select:none}
 .card.row .ico{ grid-row:1 / span 2; font-size:28px; line-height:1; text-align:center }
 .card.row .nm{ margin-top:0 }
 .card.row .ds{ margin-top:2px }
+/* 40단계: 스테이지 고르기의 두 줄 격자 칸(주인 선택: 시안의 가). 여덟 칸이 되어 한 줄 카드로는 폰 아래가 잘린다.
+   카드는 #cards 의 형제 그대로 — 칸이 있으면 #cards 폭을 340 으로 묶어 두 칸씩 선다(:has 를 모르는 브라우저는 세 칸씩).
+   동네 색: bug(벌레 동네 · 올리브 금빛). 41 · 42단계가 새 · 개를 더한다. */
+#cards:has(> .card.tile){ max-width:340px }
+.card.tile{ flex:0 0 calc(50% - 6px); max-width:164px; padding:10px 8px 9px; box-sizing:border-box;
+            display:flex; flex-direction:column; align-items:center; gap:2px }
+.card.tile .nm{ margin-top:0; font-size:16px }
+.card.tile .ico{ font-size:26px; line-height:1.2 }
+.card.tile .ds{ margin-top:0; font-size:12px; line-height:1.3 }
+.card.tile.bug{ background:linear-gradient(170deg,#3e3a1c,#27240f); border-color:#b39a3c }
+.card.tile.bird{ background:linear-gradient(170deg,#24384a,#16242f); border-color:#5c8fb3 }
+.card.tile.dog{ background:linear-gradient(170deg,#4a3222,#2f1f15); border-color:#b37a4c }
 /* 장착 중인 카드 — 못 사는 카드와 같은 흐림 처리를 쓰면 "지금 쓰는 것"인지
    "못 사는 것"인지 라벨을 읽기 전엔 구분이 안 된다. 불투명하게 두고
    기존 강조색(포커스 아웃라인과 동일)으로 테두리만 준다. */
@@ -397,10 +409,27 @@ var EN = {
     mole:  { name: 'Mole' },
     slinger: { name: 'Slingshot Rat' },
     brute:   { name: 'Ringleader Rat' },
-    bomber:  { name: 'Bomb Rat' }
+    bomber:  { name: 'Bomb Rat' },
+    /* 40단계 — 벌레 동네 */
+    roach:     { name: 'Cockroach' },
+    mosquito:  { name: 'Mosquito' },
+    egg:       { name: 'Egg' },
+    goldroach: { name: 'Golden Roach' },
+    /* 41단계 — 새 동네 */
+    pigeon:      { name: 'Pigeon' },
+    crow:        { name: 'Crow' },
+    whitepigeon: { name: 'White Pigeon' },
+    /* 42단계 — 개 동네 */
+    puppy:   { name: 'Puppy' },
+    bulldog: { name: 'Bulldog' },
+    golddog: { name: 'Golden Boss Dog' }
   },
-  bosses: { king1: 'Giant Rat', king2: 'Horde Chieftain', king3: 'Rat King' },
-  stages: { 1: 'Stage 1', 2: 'Stage 2', 3: 'Stage 3', 4: 'Stage 4', 5: 'Stage 5' },
+  bosses: { king1: 'Giant Rat', king2: 'Horde Chieftain', king3: 'Rat King',
+            bigroach: 'Giant Roach', bigmosq: 'Giant Mosquito', queen: 'Bug Queen',
+            bigpigeon: 'Giant Pigeon', oneeyecrow: 'One-Eyed Crow', crowking: 'Crow King',
+            bigbulldog: 'Giant Bulldog', hound: 'Hound', bigdog: 'Big Dog' },
+  stages: { 1: 'Stage 1', 2: 'Stage 2', 3: 'Stage 3', 4: 'Stage 4', 5: 'Stage 5', 6: 'Stage 6', 7: 'Stage 7', 8: 'Stage 8' },
+  towns:  { 6: 'Bug Town', 7: 'Bird Town', 8: 'Dog Town' },
   meta: {
     power:  { name: 'Sharp Claws',   desc: 'Your attacks hit harder' },
     maxHp:  { name: 'Sturdy Body',   desc: 'More max HP' },
@@ -462,6 +491,11 @@ var EN = {
     clear3:    { name: 'Lord of the Teal Woods', desc: 'Clear Stage 3' },
     clear4:    { name: 'Through the Ashen Night', desc: 'Clear Stage 4' },
     clear5:    { name: 'King of the Crimson Night', desc: 'Clear Stage 5' },
+    /* 42단계 */
+    clear6:    { name: 'Bug Catcher',        desc: 'Clear Stage 6' },
+    clear7:    { name: 'Eyes on the Sky',    desc: 'Clear Stage 7' },
+    clear8:    { name: 'Not Afraid of Dogs', desc: 'Clear Stage 8' },
+    towns3:    { name: 'Around the Block',   desc: 'Clear Stages 6, 7 and 8' },
     bomb100:   { name: 'Fireworks',          desc: 'Take out 100 rats with explosions in one run' },
     bombsafe:  { name: 'Step Back',          desc: 'Clear Stage 3 or higher with more than 10 explosions and never get hit by one' },
     brute3:    { name: 'Ringleader Hunt',    desc: 'Defeat all three Ringleader Rats in one run' },
@@ -647,6 +681,25 @@ var EN = {
       '<b>{name}</b>: rats ×{a} · HP ×{b} · damage ×{c} · boss HP ×{d} · coins ×{e}',
     /* 28단계 2차 — 코인 배율이 1인 스테이지 */
     '더 많고 단단한 쥐': 'More, tougher rats',
+    /* 40단계 — 스테이지 고르기 격자 · 벌레 동네 */
+    '{n}을 깨면 열림': 'Clear {n} to unlock',
+    '{n}를 깨면 열림': 'Clear {n} to unlock',
+    '새 동네가 열렸습니다 — {town}': 'New town unlocked — {town}',
+    '잡은 벌레 {n}': 'Kills {n}',
+    '잡은 새 {n}': 'Kills {n}',
+    '잡은 개 {n}': 'Kills {n}',
+    /* 42단계 — 도감 */
+    '<b>{name}</b>: 적 수 ×{a} · 체력 ×{b} · 피해 ×{c} · 보스 체력 ×{d}': '<b>{name}</b>: enemies ×{a} · HP ×{b} · damage ×{c} · boss HP ×{d}',
+    '공격': 'Attack',
+    '덮치기 · 예고 {w}초 · 피해 {d}': 'Pounce · {w}s warning · {d} damage',
+    '덮치기 {n}번 이어서 · 예고 {w}초 · 피해 {d}': 'Pounce ×{n} in a row · {w}s warning · {d} damage',
+    '침 {n}발 · 예고 {w}초 · 한 발 {d}': 'Stingers ×{n} · {w}s warning · {d} each',
+    '알 {n}개 · {s}초마다 · {h}초 뒤 깬다': 'Lays {n} eggs every {s}s · they hatch in {h}s',
+    '똥 폭격 · 예고 {w}초 · 피해 {d}': 'Dropping barrage · {w}s warning · {d} damage',
+    '깃털 부채 {n}발 · 예고 {w}초 · 한 발 {d}': 'Feather fan ×{n} · {w}s warning · {d} each',
+    '큰 돌진 · 예고 {w}초 · 피해 {d}': 'Big charge · {w}s warning · {d} damage',
+    '강아지 {n}마리 부르기 · 예고 {w}초': 'Calls {n} puppies · {w}s warning',
+    '짖기(밀어내기) · 예고 {w}초 · 피해 {d}': 'Bark (pushes you back) · {w}s warning · {d} damage',
     '<b>{name}</b>: 쥐 수 ×{a} · 체력 ×{b} · 피해 ×{c} · 보스 체력 ×{d}':
       '<b>{name}</b>: rats ×{a} · HP ×{b} · damage ×{c} · boss HP ×{d}',
     '스테이지 {n}부터': 'From Stage {n}',
@@ -974,7 +1027,100 @@ var CONFIG = {
     king2: { emoji: '\u{1F42D}', hp: 2000,  speed: 72, radius: 40, contact: 25, xp: 120, size: 84,
              color: '#b05a6a', boss: true, coin: 300 },
     king3: { emoji: '\u{1F451}', hp: 4500, speed: 64, radius: 48, contact: 30, xp: 300, size: 96,
-             color: '#d4af37', boss: true, coin: 700 }
+             color: '#d4af37', boss: true, coin: 700 },
+    /* ── 40단계 — 스테이지 6 · 벌레 동네 전용(계획/40-벌레-동네-명세.md). fromMin 을 안 적는 이유는 새총쥐와 같다.
+       움직임 칸(zigzag · orbitDart)이 있는 적만 moveBug 를 지난다 — 쥐에는 이 칸이 없어 예전 길 그대로다.
+       위상(지그재그 시작점 · 모기가 도는 방향과 시간)은 난수가 아니라 적의 일련번호(stamp)로 정한다. */
+    // 🪳 바퀴벌레 — 지그재그로 빠르게 와서 pauseEvery 초마다 pauseSec 초 멈칫한다.
+    // amp 는 옆으로 흔드는 세기(앞으로 가는 속도에 대한 배수), periodSec 은 한 번 흔드는 시간.
+    roach:    { emoji: '\u{1FAB3}', name: '바퀴벌레', hp: 12, speed: 100, radius: 9, contact: 7, xp: 2, size: 24,
+                color: '#7b4526', coin: 2, gem: 'green', dropPct: 90,
+                zigzag: { amp: 1.25, periodSec: 0.9, pauseEvery: 1.6, pauseSec: 0.25 } },
+    // 🦟 모기 — swarm 마리가 한 번에 온다. orbitR 에서 orbitMinSec~orbitMaxSec 돌고 → warnSec 멈춰 반짝(예고) →
+    // 그 순간의 고양이 쪽으로 dartSpeed 로 곧장 날아 passDist 만큼 지나간다 → 다시 다가온다.
+    mosquito: { emoji: '\u{1F99F}', name: '모기', hp: 8, speed: 120, radius: 8, contact: 6, xp: 1, size: 24,
+                color: '#5a5d6e', coin: 1, gem: 'blue', dropPct: 90,
+                orbitDart: { orbitR: 110, orbitMinSec: 1.5, orbitMaxSec: 2.5, warnSec: 0.35,
+                             dartSpeed: 300, passDist: 140, swarm: 3 } },
+    // 🥚 알 — 여왕벌레가 낳는다. 움직이지 않고(speed 0) 몸으로 안 때린다(contact 0 → noTouch).
+    // hatchSec 뒤 hatchType 이 된다. 무기로 부술 수 있고, 부숴도 보석 · 코인은 없다(gem 없음 · coin 0).
+    egg:      { emoji: '\u{1F95A}', name: '알', hp: 8, speed: 0, radius: 7, contact: 0, xp: 0, size: 14,
+                color: '#d8c08a', coin: 0,
+                egg: { hatchSec: 2.5, wobbleSec: 0.6, hatchType: 'roach' },
+                laidBy: 'queen' },   // 도감: 낳는 보스의 스테이지 · 시각으로 보여 준다(enemyInfo)
+    // 👑 금빛 바퀴 — 두목쥐 자리(스테이지 6의 elites). 체력은 elites 표가 최종값이다. 공격은 없다.
+    goldroach: { emoji: '\u{1FAB3}', name: '금빛 바퀴', hp: 800, speed: 70, radius: 22, contact: 16, xp: 40, size: 50,
+                 color: '#d9a520', coin: 40, gem: 'gold', dropPct: 100,
+                 zigzag: { amp: 0.9, periodSec: 1.3, pauseEvery: 2.2, pauseSec: 0.3 } },
+    /* 보스 셋 — 처음으로 공격을 한다. 공격 전에는 반드시 예고가 있다(로드맵). 공격은 등장 firstSec 뒤부터 everySec 마다.
+       leap: warnSec 동안 그림자 원(radius) → 날아가 내려앉는다(공중에서는 몸이 안 닿는다) → 원 안의 고양이 damage.
+       volley: aimSec 동안 조준선(aimLen) → gapSec 마다 count 발(방향은 조준을 시작한 순간 굳는다 — 새총쥐와 같다).
+       brood: 고양이 반대쪽(몸 뒤)에 알 eggs 개를 dist 거리 · spreadRad 간격으로 낳는다.
+       피해는 스테이지 피해 배율을 안 받는다(열매 · 폭발과 같은 규칙). 받는 피해 배율 · 무적은 받는다. */
+    bigroach: { emoji: '\u{1FAB3}', hp: 1500, speed: 56, radius: 30, contact: 20, xp: 60, size: 72,
+                color: '#8a3a20', boss: true, coin: 150,
+                attack: { kind: 'leap', firstSec: 3, everySec: 6, warnSec: 1.0, radius: 55, damage: 18, showSec: 0.35 } },
+    bigmosq:  { emoji: '\u{1F99F}', hp: 2000, speed: 66, radius: 32, contact: 25, xp: 120, size: 84,
+                color: '#5a4a5e', boss: true, coin: 300,
+                attack: { kind: 'volley', firstSec: 3, everySec: 5, aimSec: 0.6, count: 3, gapSec: 0.2,
+                          shotSpeed: 210, shotLifeSec: 2.6, shotRadius: 6, shotDamage: 10, aimLen: 420 } },
+    queen:    { emoji: '\u{1F451}', hp: 4500, speed: 34, radius: 42, contact: 30, xp: 300, size: 96,
+                color: '#6a3a22', boss: true, coin: 700,
+                attack: { kind: 'brood', firstSec: 3, everySec: 5, eggs: 3, dist: 56, spreadRad: 0.55 } },
+    /* ── 41단계 — 스테이지 7 · 새 동네 전용(계획/41-새-동네-명세.md). fromMin 을 안 적는 이유는 위와 같다.
+       새는 날고 있어도 무기에 맞는다(로드맵 — "공중이라 안 맞는 시간"은 없다). */
+    // 🐦 비둘기 — swarm 마리가 줄지어 온다. 지금의 고양이 쪽으로 방향을 굳혀 고양이 너머 passDist 까지 곧장 → 다시 굳혀 되돌아온다.
+    pigeon:   { emoji: '\u{1F426}', name: '비둘기', hp: 12, speed: 190, radius: 10, contact: 7, xp: 1, size: 26,
+                color: '#8a8fa0', coin: 1, gem: 'blue', dropPct: 90,
+                swoop: { passDist: 300, swarm: 3 } },
+    // 🐦‍⬛ 까마귀 — orbitR 에서 orbitMinSec~orbitMaxSec 돈다 → warnSec 멈춰 "깍!"(내려앉을 자리를 굳힌다) →
+    // diveSpeed 로 그 자리에 내리꽂힌다 → peckSec 동안 peckSpeed 로 걸으며 쫀다(잡을 틈) → 다시 돈다.
+    crow:     { emoji: '\u{1F426}\u{200D}\u{2B1B}', name: '까마귀', hp: 30, speed: 120, radius: 11, contact: 10, xp: 3, size: 30,
+                color: '#4c5170', coin: 3, gem: 'green', dropPct: 90,
+                circleDive: { orbitR: 200, orbitMinSec: 2, orbitMaxSec: 3, warnSec: 0.5, diveSpeed: 340,
+                              peckSec: 1.0, peckSpeed: 40 } },
+    // 🕊️ 흰 비둘기 — 두목(스테이지 7의 elites). 비둘기처럼 가로지른다(혼자 · 느리게). 체력은 elites 표가 최종값.
+    whitepigeon: { emoji: '\u{1F54A}\u{FE0F}', name: '흰 비둘기', hp: 1000, speed: 120, radius: 22, contact: 16, xp: 40, size: 52,
+                   color: '#e8eaf0', coin: 40, gem: 'gold', dropPct: 100,
+                   swoop: { passDist: 300, swarm: 1 } },
+    /* 보스 셋. bombs: 고양이 둘레(가운데 + spread 거리 넷)에 도화선 다섯 — 폭탄쥐 도화선과 같은 장치 · 같은 그림, 쥐는 안 다친다.
+       leap 의 chain: 내려앉자마자 그때의 고양이 자리로 다시 덮친다(chain 번). fan: 조준 뒤 count 발을 spreadDeg 간격 부채꼴로 한꺼번에. */
+    bigpigeon:  { emoji: '\u{1F426}', hp: 1500, speed: 50, radius: 30, contact: 20, xp: 60, size: 72,
+                  color: '#6e7486', boss: true, coin: 150,
+                  attack: { kind: 'bombs', firstSec: 3, everySec: 6, fuseSec: 0.9, radius: 34, damage: 12, spread: 70, showSec: 0.25 } },
+    oneeyecrow: { emoji: '\u{1F426}\u{200D}\u{2B1B}', hp: 2000, speed: 60, radius: 32, contact: 25, xp: 120, size: 84,
+                  color: '#5a4a6a', boss: true, coin: 300,
+                  attack: { kind: 'leap', firstSec: 3, everySec: 7, warnSec: 0.7, radius: 45, damage: 14, showSec: 0.3, chain: 3 } },
+    crowking:   { emoji: '\u{1F451}', hp: 4500, speed: 50, radius: 40, contact: 30, xp: 300, size: 96,
+                  color: '#3e4466', boss: true, coin: 700,
+                  attack: { kind: 'fan', firstSec: 3, everySec: 5, aimSec: 0.7, count: 5, spreadDeg: 15,
+                            shotSpeed: 220, shotLifeSec: 2.6, shotRadius: 6, shotDamage: 10, aimLen: 420 } },
+    /* ── 42단계 — 스테이지 8 · 개 동네 전용(계획/42-개-동네-명세.md). fromMin 을 안 적는 이유는 위와 같다.
+       charge: 걷다가 range 안에 들면 warnSec 몸을 낮춘다(예고 · 방향을 굳힌다) → speed 로 dist 만큼 돌진 → restSec 헥헥(선다). */
+    puppy:   { emoji: '\u{1F415}', name: '강아지', hp: 18, speed: 60, radius: 11, contact: 8, xp: 2, size: 28,
+               color: '#c08a50', coin: 2, gem: 'green', dropPct: 90,
+               charge: { range: 160, warnSec: 0.7, speed: 300, dist: 200, restSec: 1.2 } },   // 42단계 — 처음 220 · 0.5 · 330 · 260 · 0.8(관문결과)
+    bulldog: { emoji: '\u{1F436}', name: '불독', hp: 60, speed: 45, radius: 14, contact: 14, xp: 5, size: 34,
+               color: '#d8cfc0', coin: 5, gem: 'yellow', dropPct: 90,
+               charge: { range: 200, warnSec: 0.7, speed: 260, dist: 180, restSec: 0.8 } },
+    // 🦮 누렁이 대장 — 두목(스테이지 8의 elites). 강아지처럼 돌진(길게 · 예고 0.8초). 체력은 elites 표가 최종값.
+    golddog: { emoji: '\u{1F9AE}', name: '누렁이 대장', hp: 1100, speed: 60, radius: 22, contact: 16, xp: 40, size: 52,
+               color: '#d9a520', coin: 40, gem: 'gold', dropPct: 100,
+               charge: { range: 260, warnSec: 0.8, speed: 300, dist: 320, restSec: 1.0 } },
+    /* 보스 셋. rush: warnSec 동안 굵은 줄(width) → speed 로 dist 만큼 곧장 달린다(달리는 동안 몸 대신 이 피해 — 무적 · 배율 규칙은 같다).
+       summon: 고양이 둘레 네 곳(dist)에 예고(두더지와 같은 장치 · warnSec)를 띄우고 그 자리에서 type 이 나온다.
+       bark: warnSec 동안 퍼지는 고리 → radius 안의 고양이를 바깥으로 push 만큼 pushSec 에 걸쳐 밀고 damage.
+       alt: 공격을 번갈아 — 짝수 번째는 이 칸, 홀수 번째는 alt 의 공격(큰 개: 짖기 ↔ 큰 돌진). */
+    bigbulldog: { emoji: '\u{1F436}', hp: 1500, speed: 50, radius: 30, contact: 20, xp: 60, size: 72,
+                  color: '#7a6a5a', boss: true, coin: 150,
+                  attack: { kind: 'rush', firstSec: 3, everySec: 6, warnSec: 1.0, speed: 520, dist: 500, width: 34, damage: 22 } },
+    hound:      { emoji: '\u{1F415}', hp: 2000, speed: 60, radius: 32, contact: 25, xp: 120, size: 84,
+                  color: '#6a6e7a', boss: true, coin: 300,
+                  attack: { kind: 'summon', firstSec: 3, everySec: 8, warnSec: 1.0, count: 4, dist: 180, type: 'puppy' } },
+    bigdog:     { emoji: '\u{1F415}', hp: 4500, speed: 45, radius: 40, contact: 30, xp: 300, size: 96,
+                  color: '#6a4630', boss: true, coin: 700,
+                  attack: { kind: 'bark', firstSec: 3, everySec: 5, warnSec: 0.8, radius: 170, damage: 10, push: 140, pushSec: 0.25, showSec: 0.3,
+                            alt: { kind: 'rush', everySec: 5, warnSec: 1.0, speed: 520, dist: 500, width: 40, damage: 22 } } }
   },
   weapons: {
     claw: { kind: 'claw', name: '앞발 할퀴기', desc: '앞쪽 부채꼴을 할퀸다', emoji: '\u{1F43E}', maxLevel: 5,
@@ -1173,7 +1319,7 @@ var CONFIG = {
      숫자를 직접 읽고 고치기 때문이다.
      배율은 World.stageMult 가 읽는다(없으면 1 — evoMult 와 같은 방식).
      elites 의 hp 는 최종값이다(시간 배율·스테이지 체력 배율을 안 받는다 — 보스와 같다). */
-  stageOrder: [1, 2, 3, 4, 5],
+  stageOrder: [1, 2, 3, 4, 5, 6, 7, 8],
   stages: {
     1: { id: 1, name: '스테이지 1' },
     2: { id: 2, name: '스테이지 2',
@@ -1244,7 +1390,61 @@ var CONFIG = {
          // 등장 시각은 스테이지 2와 같다 — 체력만 올린다.
          elites: [ { atMin: 2.5,  typeId: 'brute', hp: 1000 },
                    { atMin: 7.5,  typeId: 'brute', hp: 5000 },
-                   { atMin: 12.5, typeId: 'brute', hp: 9000 } ] }
+                   { atMin: 12.5, typeId: 'brute', hp: 9000 } ] },
+    /* 40단계 — 🪳 벌레 동네(계획/40-벌레-동네-명세.md). 쥐는 한 마리도 안 나온다.
+       숫자는 스테이지 4에서 출발한다 — 난이도는 숫자가 아니라 움직임(지그재그 · 찌르기 · 보스 공격)으로 낸다(로드맵).
+       bosses: 이 스테이지만의 보스 목록(없으면 CONFIG.bosses — 스테이지 1~5). 시각은 쥐 보스와 같은 5 · 10 · 15분.
+       noMole: 두더지를 끈다(예고를 띄우기 전에 돌아가 난수도 안 뽑는다). town: 동네 이름(판 시작 알림 · 고르기 화면). */
+    6: { id: 6, name: '스테이지 6', town: '벌레 동네', townEmoji: '\u{1FAB3}',
+         spawnMult: 1.6, enemyHpMult: 3.0, contactMult: 1.7,
+         bossHpMult: 3.2, bossContactMult: 1.2,
+         bossHpMults: [3.2, 4.4, 6.0],
+         coinMult: 1,
+         spawnOrder: ['roach', 'mosquito'],
+         // 모기는 한 번 뽑히면 셋이 온다(swarm) — 몫 0.12 면 다 찼을 때 벌레의 약 30% 가 모기다.
+         spawnInfo: { roach:    { fromMin: 0,   weight: 1,    rampMin: 0 },
+                      mosquito: { fromMin: 1.5, weight: 0.12, rampMin: 2 } },
+         elites: [ { atMin: 2.5,  typeId: 'goldroach', hp: 800 },
+                   { atMin: 7.5,  typeId: 'goldroach', hp: 3500 },
+                   { atMin: 12.5, typeId: 'goldroach', hp: 5500 } ],
+         bosses: [ { atMin: 5,  typeId: 'bigroach', name: '왕바퀴' },
+                   { atMin: 10, typeId: 'bigmosq',  name: '왕모기' },
+                   { atMin: 15, typeId: 'queen',    name: '여왕벌레' } ],
+         noMole: true },
+    /* 41단계 — 🐦 새 동네(계획/41-새-동네-명세.md). 땅을 걷는 적이 없다. 숫자는 스테이지 6과 5의 사이에서 출발한다. */
+    7: { id: 7, name: '스테이지 7', town: '새 동네', townEmoji: '\u{1F426}',
+         spawnMult: 1.6, enemyHpMult: 3.4, contactMult: 1.8,
+         bossHpMult: 3.8, bossContactMult: 1.2,
+         bossHpMults: [3.8, 5.5, 8.5],
+         coinMult: 1,
+         spawnOrder: ['pigeon', 'crow'],
+         // 비둘기는 한 번 뽑히면 셋이 온다(swarm). 까마귀는 혼자 — 몫 0.25 면 다 찼을 때 새의 약 8% 가 까마귀다.
+         spawnInfo: { pigeon: { fromMin: 0,   weight: 1,    rampMin: 0 },
+                      crow:   { fromMin: 1.5, weight: 0.25, rampMin: 2 } },
+         elites: [ { atMin: 2.5,  typeId: 'whitepigeon', hp: 1000 },
+                   { atMin: 7.5,  typeId: 'whitepigeon', hp: 4000 },
+                   { atMin: 12.5, typeId: 'whitepigeon', hp: 6500 } ],
+         bosses: [ { atMin: 5,  typeId: 'bigpigeon',  name: '왕비둘기' },
+                   { atMin: 10, typeId: 'oneeyecrow', name: '외눈 까마귀' },
+                   { atMin: 15, typeId: 'crowking',   name: '까마귀 왕' } ],
+         noMole: true },
+    /* 42단계 — 🐕 개 동네(계획/42-개-동네-명세.md). 스테이지 5와 같은 숫자(3.9 · 1.95)에서 출발했다가, 봇이 1분에 무너져(초반 벽)
+       몸 체력 · 닿는 피해를 스테이지 6 자리(3.0 · 1.7)로 내렸다 — 계획/42-관문결과.md 의 변형 표. 주인이 해 본 뒤 고친다. */
+    8: { id: 8, name: '스테이지 8', town: '개 동네', townEmoji: '\u{1F415}',
+         spawnMult: 1.6, enemyHpMult: 3.0, contactMult: 1.7,
+         bossHpMult: 4.4, bossContactMult: 1.25,
+         bossHpMults: [4.4, 6.6, 11],
+         coinMult: 1,
+         spawnOrder: ['puppy', 'bulldog'],
+         spawnInfo: { puppy:   { fromMin: 0, weight: 1,    rampMin: 0 },
+                      bulldog: { fromMin: 2, weight: 0.25, rampMin: 2 } },
+         elites: [ { atMin: 2.5,  typeId: 'golddog', hp: 1100 },
+                   { atMin: 7.5,  typeId: 'golddog', hp: 4500 },
+                   { atMin: 12.5, typeId: 'golddog', hp: 7500 } ],
+         bosses: [ { atMin: 5,  typeId: 'bigbulldog', name: '왕불독' },
+                   { atMin: 10, typeId: 'hound',      name: '사냥개' },
+                   { atMin: 15, typeId: 'bigdog',     name: '큰 개' } ],
+         noMole: true }
   },
   // 영구 강화 (판이 끝나도 남는다). costs[i] = i+1단계로 올리는 비용
   // costs 의 칸 수는 maxStep 과 반드시 같아야 한다 (짧으면 마지막 단계가 공짜가 되고
@@ -1956,7 +2156,22 @@ function World(config, metaLevels, loadout){
              // aimX·aimY: 조준을 시작한 순간 굳힌 방향, holding: 사거리 안에 멈춰 서 있는가.
              ranged: null, shootCd: 0, aimT: 0, aimX: 0, aimY: 0, holding: false,
              // 두목쥐(elites 표로 켠 것)인가. 잡은 수를 세는 데만 쓴다.
-             elite: false };
+             elite: false,
+             /* 40단계 — 벌레의 움직임. mv: 그 적의 zigzag/orbitDart/swoop/circleDive 설정 참조(없으면 null) ·
+                mvKind 0 곧장 · 1 지그재그 · 2 모기 · 3 비둘기(41) · 4 까마귀(41 — mvDx·mvDy 는 내려앉을 자리 좌표로 쓴다) ·
+                5 개(42 — 0 걷기 · 1 몸 낮춤(예고) · 2 돌진 · 3 헥헥).
+                mvState(모기): 0 다가옴 · 1 돈다 · 2 예고(멈춰 반짝) · 3 찌르기. mvT 그 상태로 흐른 시간(지그재그는 멈칫 주기 시계),
+                mvPh 지그재그 위상, mvA 도는 각도, mvDx·mvDy 찌르는 방향, mvLeft 찌르기 남은 거리, mvSide 도는 방향(±1),
+                mvFor 이번에 돌 시간. */
+             mv: null, mvKind: 0, mvState: 0, mvT: 0, mvPh: 0, mvA: 0, mvDx: 0, mvDy: 0, mvLeft: 0, mvSide: 1, mvFor: 0,
+             /* 40단계 — 보스 공격. atk: CONFIG 의 attack 참조(없으면 null) · atkState 0 쉼 · 1 예고(날기 · 조준) ·
+                atkT 예고가 흐른 시간 · atkCd 다음 공격까지 · atkX·atkY 겨눈 자리(leap) 또는 방향(volley) ·
+                atkOx·atkOy 날아오른 자리 · atkN 쏜 침 수 · atkShow 내려앉은 고리를 그릴 남은 시간(그리기 전용). */
+             atk: null, atkState: 0, atkT: 0, atkCd: 0, atkX: 0, atkY: 0, atkOx: 0, atkOy: 0, atkN: 0, atkShow: 0,
+             // 42단계: atkCfg 지금 하는 공격의 설정(번갈아 하는 보스는 alt 일 수 있다) · atkK 지금까지 한 공격 수
+             atkCfg: null, atkK: 0,
+             // 알이 깨기까지 남은 시간(알이 아니면 0) · 몸이 안 닿는가(알 · 날아오른 왕바퀴)
+             hatchT: 0, noTouch: false };
   });
   this.gems = new Pool(config.pools.gems, function(){
     // 필드를 늘리면 dropGem 도 반드시 같이 고칠 것 (풀 잔존값).
@@ -2050,6 +2265,16 @@ function World(config, metaLevels, loadout){
      그대로 둔다(시작 무기와 같은 규칙) — 기존 테스트·측정 도구는 한 줄도 안 고쳐도 스테이지 1로 돈다. */
   this.stage = 1;
   this.stageCfg = config.stages ? config.stages[1] : null;
+  // 42단계: 🐕 큰 개의 짖기에 밀리는 중인가 — 남은 시간 · 초당 밀리는 거리. 고양이마다(CAT_NUM_KEYS). step 이 옮긴다.
+  this.pushT = 0;  this.pushX = 0;  this.pushY = 0;
+  /* 40단계: 이번 판의 보스 목록. 스테이지에 bosses 가 있으면 그것(벌레 동네), 없으면 CONFIG.bosses(쥐 보스 — 1~5).
+     reset 이 스테이지를 바꿀 때 같이 바꾼다. bossTick · bossHpMultFor · 되살리기가 이것을 읽는다. */
+  this.bossList = this.bossListFor(this.stageCfg);
+  /* 40단계: 알 깨기 대기열. moveEnemies 가 풀을 훑는 도중에 새 적을 켜지 않게, 깰 알을 여기 모았다가 훑기가 끝난 뒤 깨운다.
+     칸 수는 미리 잡는다(프레임마다 할당 금지) — 넘치면 그 알은 다음 프레임에 다시 시도한다. */
+  this._hatchQ = [null, null, null, null, null, null, null, null, null, null, null, null,
+                  null, null, null, null, null, null, null, null, null, null, null, null];
+  this._hatchN = 0;
   /* 🍒 빨간 열매. 필드를 늘리면 fireShot 도 반드시 같이 고칠 것 (풀 잔존값). */
   this.shots = new Pool(config.pools.shots || 16, function(){
     return { x: 0, y: 0, vx: 0, vy: 0, life: 0, radius: 0, dmg: 0 };
@@ -2100,6 +2325,7 @@ function World(config, metaLevels, loadout){
   this._contactCd = 0;
   this._onContactCandidate = function(e){
     if (!e.active) return;              // 이번 프레임에 죽은 적은 건너뛴다
+    if (e.noTouch) return;              // 40단계 — 알 · 날아오른 왕바퀴는 몸으로 안 때린다(1~5의 적은 늘 false)
     var p = self.player;
     if (p.invuln > 0) return;           // 무적 중에는 몇 마리에 닿아도 안 맞는다
     if (e.contactCd > 0) return;
@@ -2449,7 +2675,9 @@ var CAT_NUM_KEYS = ['starter', 'swingTimer', 'swingRadius', 'beamTimer', 'beamN'
                     // 36단계: 성적표 — 준 피해 합 · 쓰러진 횟수 · 친구를 일으킨 횟수
                     'dmgDone', 'downs', 'rescues',
                     // 37단계: 아직 고를 레벨업 카드 수 · 진화 카드(0/1)
-                    'cardsOwed', 'evolveOwed'];
+                    'cardsOwed', 'evolveOwed',
+                    // 42단계: 큰 개에게 밀리는 남은 시간 · 초당 밀리는 거리(x · y)
+                    'pushT', 'pushX', 'pushY'];
 
 // 지금 차례의 값을 그 묶음에 써 넣기만 한다. 1인 판이면 아무것도 안 한다.
 World.prototype.syncCat = function(){
@@ -2553,6 +2781,13 @@ World.prototype.step = function(dt){
     speed *= this.metaMult.lowHpSpeed;
   this.player.x += this.moveDir.x * speed * dt;
   this.player.y += this.moveDir.y * speed * dt;
+  // 42단계: 큰 개에게 밀리는 중이면 걸음에 더해 바깥으로 밀린다(스테이지 1~7에서는 늘 0 — 이 줄을 건너뛴다)
+  if (this.pushT > 0){
+    var pk = dt < this.pushT ? dt : this.pushT;
+    this.player.x += this.pushX * pk;
+    this.player.y += this.pushY * pk;
+    this.pushT -= pk;
+  }
   // 움직인 프레임에만 정면을 갱신한다 (멈추면 마지막 방향 유지)
   var mx = this.moveDir.x, my = this.moveDir.y;
   var len = Math.sqrt(mx * mx + my * my);
@@ -2575,11 +2810,29 @@ World.prototype.stageMult = function(key){
    있고 그 보스 칸이 숫자면 그 값, 아니면 지금처럼 bossHpMult. 스테이지 1·2에는 bossHpMults 가
    없으므로 예전과 같은 stageMult('bossHpMult') 를 그대로 돌려준다 — 계산이 한 글자도 안 바뀐다.
    번호가 아니라 typeId 로 찾는다: 되살리기·디버그 이동처럼 bossIndex 와 따로 켜는 길도 같은 값을 받는다. */
+/* 40단계 — 스테이지의 보스 목록. 스테이지에 bosses 가 있으면 그것, 없으면 CONFIG.bosses(같은 참조 — 1~5는 예전과 같은 배열).
+   bossHpMults 의 칸 순서도 이 목록의 순서다. */
+World.prototype.bossListFor = function(stageCfg){
+  return (stageCfg && stageCfg.bosses) ? stageCfg.bosses : this.config.bosses;
+};
+/* 40단계 — typeId 로 보스 항목(이름 · 시각)을 찾는다. 쥐 보스 목록 다음 stageOrder 순서로 각 스테이지의 목록(for...in 금지).
+   도감처럼 "지금 판의 스테이지"와 상관없이 묻는 쪽이 쓴다. 없으면 null. */
+World.prototype.bossEntry = function(typeId){
+  var i, j, list = this.config.bosses || [];
+  for (i = 0; i < list.length; i++) if (list[i].typeId === typeId) return list[i];
+  var order = this.config.stageOrder || [], stages = this.config.stages;
+  for (i = 0; i < order.length; i++){
+    var st = stages && stages[order[i]];
+    if (!st || !st.bosses) continue;
+    for (j = 0; j < st.bosses.length; j++) if (st.bosses[j].typeId === typeId) return st.bosses[j];
+  }
+  return null;
+};
 World.prototype.bossHpMultFor = function(typeId){
   var s = this.stageCfg;
   var arr = s && s.bossHpMults;
   if (arr){
-    var list = this.config.bosses;
+    var list = this.bossList;   // 40단계 — 1~5는 CONFIG.bosses 그대로
     for (var i = 0; i < list.length; i++){
       if (list[i].typeId !== typeId) continue;
       if (typeof arr[i] === 'number') return arr[i];
@@ -2627,6 +2880,41 @@ World.prototype.spawnEnemy = function(typeId, x, y){
   // 스폰마다 오르는 일련번호. 동료가 목표를 붙잡을 때 "이 슬롯이 아직 그 적인가"를
   // 이걸로 확인한다. 참조만 붙들면 죽은 목표의 자리에 스폰된 새 적을 쫓아간다.
   e.stamp = ++this.enemyStamp;
+  /* 40단계 — 벌레의 움직임 · 보스 공격 · 알. 쥐에는 이 칸들의 설정이 없어 전부 "꺼짐"으로 덮어쓴다(풀 잔존값).
+     벌레마다 다른 위상은 난수가 아니라 stamp 의 황금비 소수부로 만든다 — world.random 을 하나도 더 안 뽑는다. */
+  var g1 = e.stamp * 0.6180339887, g2 = e.stamp * 0.4142135624;
+  g1 -= Math.floor(g1); g2 -= Math.floor(g2);
+  e.mvState = 0;  e.mvA = 0;  e.mvDx = 0;  e.mvDy = 0;  e.mvLeft = 0;
+  if (t.zigzag){
+    e.mv = t.zigzag;  e.mvKind = 1;
+    e.mvT = g1 * t.zigzag.pauseEvery;     // 멈칫이 다 같이 오지 않게
+    e.mvPh = g2 * Math.PI * 2;
+    e.mvSide = 1;  e.mvFor = 0;
+  } else if (t.orbitDart){
+    e.mv = t.orbitDart;  e.mvKind = 2;
+    e.mvT = 0;  e.mvPh = 0;
+    e.mvSide = (e.stamp & 1) ? 1 : -1;    // 도는 방향
+    e.mvFor = t.orbitDart.orbitMinSec + g2 * (t.orbitDart.orbitMaxSec - t.orbitDart.orbitMinSec);
+  } else if (t.swoop){
+    e.mv = t.swoop;  e.mvKind = 3;                 // 41단계 — 비둘기
+    e.mvT = 0;  e.mvPh = 0;  e.mvSide = 1;  e.mvFor = 0;
+  } else if (t.charge){
+    e.mv = t.charge;  e.mvKind = 5;                // 42단계 — 개
+    e.mvT = 0;  e.mvPh = 0;  e.mvSide = 1;  e.mvFor = 0;
+  } else if (t.circleDive){
+    e.mv = t.circleDive;  e.mvKind = 4;            // 41단계 — 까마귀
+    e.mvT = 0;  e.mvPh = 0;
+    e.mvSide = (e.stamp & 1) ? 1 : -1;
+    e.mvFor = t.circleDive.orbitMinSec + g2 * (t.circleDive.orbitMaxSec - t.circleDive.orbitMinSec);
+  } else {
+    e.mv = null;  e.mvKind = 0;  e.mvT = 0;  e.mvPh = 0;  e.mvSide = 1;  e.mvFor = 0;
+  }
+  e.atk = t.attack || null;
+  e.atkState = 0;  e.atkT = 0;  e.atkCd = e.atk !== null ? e.atk.firstSec : 0;
+  e.atkX = 0;  e.atkY = 0;  e.atkOx = 0;  e.atkOy = 0;  e.atkN = 0;  e.atkShow = 0;
+  e.atkCfg = e.atk;  e.atkK = 0;                 // 42단계
+  e.hatchT = t.egg ? t.egg.hatchSec : 0;
+  e.noTouch = !(t.contact > 0);           // 알(contact 0)은 몸으로 안 때린다 — 닿아도 무적을 만들지 않는다
   return e;
 };
 // 격자를 플레이어 중심으로 다시 놓고 활성 적을 담는다.
@@ -2657,6 +2945,15 @@ World.prototype.moveEnemies = function(dt){
     var e = items[i];
     if (!e.active) continue;
     if (e.hitFlash > 0) e.hitFlash -= dt;
+    /* 🥚 알(40단계) — 깨는 시각이 되면 대기열에 넣는다(훑기가 끝난 뒤 hatchEggs 가 깨운다 — 훑는 도중에 새 적을 켜지 않는다).
+       대기열이 꽉 찼으면 아주 작은 값으로 남겨 다음 프레임에 다시 넣는다. 알이 아닌 적은 hatchT 가 0 이라 이 줄을 안 지난다. */
+    if (e.hatchT > 0){
+      e.hatchT -= dt;
+      if (e.hatchT <= 0){
+        if (this._hatchN < this._hatchQ.length) this._hatchQ[this._hatchN++] = e;
+        else e.hatchT = 1e-9;
+      }
+    }
     // 공마다 재타격 간격이 따로 흐른다. 어느 하나라도 남아 있으면 "방금 맞았다" 로 본다
     // (밀어내기가 그 창을 쓴다).
     var orbHot = false;
@@ -2718,11 +3015,17 @@ World.prototype.moveEnemies = function(dt){
         hold = true;
       }
     }
+    // 40단계: 공격 예고 중인 보스(날아가는 왕바퀴 · 조준하는 왕모기)는 걷지 않는다 — 날아가는 자리는 bossAttackTick 이 옮긴다.
+    if (e.atkState !== 0) hold = true;
     if (len < 1e-6) continue;            // 겹쳐 있으면 0으로 나누지 않는다
-    var step = hold ? 0 : sp * dt;
-    if (step > len) step = len;          // 지나쳐서 플레이어 주위를 진동하지 않게
-    e.x += dx / len * step;
-    e.y += dy / len * step;
+    if (e.mvKind !== 0){
+      if (!hold) this.moveBug(e, dx, dy, len, sp, dt);   // 40단계 — 벌레의 움직임(쥐는 mvKind 0 이라 아래 그대로)
+    } else {
+      var step = hold ? 0 : sp * dt;
+      if (step > len) step = len;          // 지나쳐서 플레이어 주위를 진동하지 않게
+      e.x += dx / len * step;
+      e.y += dy / len * step;
+    }
     /* 회오리 꼬리(진화) 밀어내기 —
        속도가 아니라 위치를 직접 옮긴다. 적의 이동은 바로 윗줄처럼 매 프레임
        플레이어를 향해 다시 계산되므로 속도를 만져도 다음 프레임에 지워진다.
@@ -2744,6 +3047,393 @@ World.prototype.moveEnemies = function(dt){
     }
   }
   this.aimingCount = nowAiming;          // 다음 프레임의 상한 판단이 이 값을 쓴다
+  if (this._hatchN > 0) this.hatchEggs();   // 40단계 — 알이 없는 판(1~5)은 늘 0
+};
+
+/* 🪳🦟 벌레의 움직임(40단계). dx·dy·len 은 적 → 쫓는 고양이(협동이면 가까운 쪽), sp 는 느려짐이 걸린 속도.
+   난수를 안 쓴다. 새 객체를 안 만든다. */
+World.prototype.moveBug = function(e, dx, dy, len, sp, dt){
+  var c = e.mv, ux = dx / len, uy = dy / len, step;
+  if (e.mvKind === 1){
+    /* 지그재그 — 쫓는 방향에 옆 방향(cos 위상 × amp)을 더한 쪽으로 sp 만큼 간다. pauseEvery 초마다 pauseSec 초 멈칫.
+       고양이에 가까워지면 옆으로 흔드는 몫을 줄인다(60px 안에서 0 으로) — 코앞에서 빙빙 돌며 안 닿는 일이 없게. */
+    e.mvT += dt;
+    if (e.mvT >= c.pauseEvery) e.mvT -= c.pauseEvery;
+    if (e.mvT < c.pauseSec) return;
+    e.mvPh += dt * 2 * Math.PI / c.periodSec;
+    if (e.mvPh > 2 * Math.PI) e.mvPh -= 2 * Math.PI;
+    var side = Math.cos(e.mvPh) * c.amp;
+    if (len < 60) side *= len / 60;
+    var vx = ux - uy * side, vy = uy + ux * side;
+    var vl = Math.sqrt(vx * vx + vy * vy);
+    step = sp * dt;
+    if (step > len) step = len;
+    e.x += vx / vl * step;
+    e.y += vy / vl * step;
+    return;
+  }
+  if (e.mvKind === 3){
+    /* 🐦 비둘기(41단계) — 0: 지금의 고양이 쪽으로 방향을 굳힌다(고양이 너머 passDist 까지) → 1: 그 방향으로 곧장.
+       날아오는 중엔 방향을 안 바꾼다 — 옆으로 비키면 피한다. 다 가면 다시 0(되돌아온다). */
+    if (e.mvState === 0){
+      e.mvDx = ux;  e.mvDy = uy;  e.mvLeft = len + c.passDist;  e.mvState = 1;
+    }
+    step = sp * dt;
+    e.x += e.mvDx * step;
+    e.y += e.mvDy * step;
+    e.mvLeft -= step;
+    if (e.mvLeft <= 0) e.mvState = 0;
+    return;
+  }
+  if (e.mvKind === 5){
+    /* 🐕 개(42단계) — 0 걷는다 → range 안이면 1 몸을 낮춘다(warnSec · 돌진 방향을 굳힌다) → 2 그 방향으로 dist 만큼 돌진 →
+       3 restSec 헥헥(선다 — 잡을 틈) → 0. 느려짐은 같은 비율로 건다. */
+    if (e.mvState === 0){
+      step = sp * dt;
+      if (step > len) step = len;
+      e.x += ux * step;  e.y += uy * step;
+      if (len <= c.range){ e.mvState = 1;  e.mvT = 0;  e.mvDx = ux;  e.mvDy = uy; }
+    } else if (e.mvState === 1){
+      e.mvT += dt;
+      if (e.mvT >= c.warnSec){ e.mvState = 2;  e.mvT = 0;  e.mvLeft = c.dist; }
+    } else if (e.mvState === 2){
+      step = c.speed * (e.speed > 0 ? sp / e.speed : 1) * dt;
+      if (step > e.mvLeft) step = e.mvLeft;   // 정확히 dist 만큼
+      e.x += e.mvDx * step;  e.y += e.mvDy * step;
+      e.mvLeft -= step;
+      if (e.mvLeft <= 0){ e.mvState = 3;  e.mvT = 0; }
+    } else {
+      e.mvT += dt;
+      if (e.mvT >= c.restSec){ e.mvState = 0;  e.mvT = 0; }
+    }
+    return;
+  }
+  if (e.mvKind === 4){
+    /* 🐦‍⬛ 까마귀(41단계) — 0 원으로 → 1 크게 돈다 → 2 "깍!"(멈춰 반짝 · 내려앉을 자리 mvDx·mvDy 를 굳힌다) →
+       3 그 자리로 내리꽂힌다 → 4 앉아서 쪼며 천천히 걷는다(잡을 틈) → 0. 느려짐은 같은 비율로 건다. */
+    var cx = e.x + dx, cy = e.y + dy, slow = e.speed > 0 ? sp / e.speed : 1;
+    if (e.mvState === 0){
+      var gap = len - c.orbitR, mv0 = sp * dt;
+      if ((gap < 0 ? -gap : gap) <= mv0){
+        e.x += ux * gap;  e.y += uy * gap;
+        e.mvState = 1;  e.mvT = 0;
+        e.mvA = Math.atan2(e.y - cy, e.x - cx);
+      } else {
+        e.x += ux * (gap > 0 ? mv0 : -mv0);
+        e.y += uy * (gap > 0 ? mv0 : -mv0);
+      }
+    } else if (e.mvState === 1){
+      e.mvA += e.mvSide * sp / c.orbitR * dt;
+      var k1 = dt * 6;
+      if (k1 > 1) k1 = 1;
+      e.x += (cx + Math.cos(e.mvA) * c.orbitR - e.x) * k1;
+      e.y += (cy + Math.sin(e.mvA) * c.orbitR - e.y) * k1;
+      e.mvT += dt;
+      if (e.mvT >= e.mvFor){ e.mvState = 2;  e.mvT = 0;  e.mvDx = cx;  e.mvDy = cy; }
+    } else if (e.mvState === 2){
+      e.mvT += dt;
+      if (e.mvT >= c.warnSec){ e.mvState = 3;  e.mvT = 0; }
+    } else if (e.mvState === 3){
+      var tx3 = e.mvDx - e.x, ty3 = e.mvDy - e.y, tl3 = Math.sqrt(tx3 * tx3 + ty3 * ty3);
+      step = c.diveSpeed * slow * dt;
+      if (tl3 <= step){ e.x = e.mvDx;  e.y = e.mvDy;  e.mvState = 4;  e.mvT = 0; }
+      else { e.x += tx3 / tl3 * step;  e.y += ty3 / tl3 * step; }
+    } else {
+      step = c.peckSpeed * slow * dt;
+      if (step > len) step = len;
+      e.x += ux * step;
+      e.y += uy * step;
+      e.mvT += dt;
+      if (e.mvT >= c.peckSec){ e.mvState = 0;  e.mvT = 0;  this.nextOrbitFor(e, c); }
+    }
+    return;
+  }
+  // 모기 — 0 다가옴 → 1 돈다 → 2 예고(멈춰 반짝) → 3 찌르기 → 0
+  var px = e.x + dx, py = e.y + dy;
+  if (e.mvState === 0){
+    step = sp * dt;
+    if (len - step <= c.orbitR){
+      e.mvState = 1;  e.mvT = 0;
+      e.mvA = Math.atan2(e.y - py, e.x - px);
+      return;
+    }
+    e.x += ux * step;
+    e.y += uy * step;
+  } else if (e.mvState === 1){
+    // 고양이 둘레 orbitR 의 원을 sp 로 돈다. 원 위의 자리로 끌려가듯 다가간다(고양이가 움직여도 원이 따라간다).
+    e.mvA += e.mvSide * sp / c.orbitR * dt;
+    var tx = px + Math.cos(e.mvA) * c.orbitR, ty = py + Math.sin(e.mvA) * c.orbitR;
+    var k = dt * 6;
+    if (k > 1) k = 1;
+    e.x += (tx - e.x) * k;
+    e.y += (ty - e.y) * k;
+    e.mvT += dt;
+    if (e.mvT >= e.mvFor){ e.mvState = 2;  e.mvT = 0; }
+  } else if (e.mvState === 2){
+    // 예고 — 제자리에서 반짝인다(셸이 mvState 2 를 흰 판으로 깜빡인다). 끝나는 순간의 고양이 쪽으로 방향을 굳힌다.
+    e.mvT += dt;
+    if (e.mvT >= c.warnSec){
+      e.mvState = 3;  e.mvT = 0;
+      e.mvDx = ux;  e.mvDy = uy;
+      e.mvLeft = len + c.passDist;
+    }
+  } else {
+    // 찌르기 — 굳힌 방향으로 곧장. 느려짐은 같은 비율로 건다.
+    step = c.dartSpeed * (e.speed > 0 ? sp / e.speed : 1) * dt;
+    e.x += e.mvDx * step;
+    e.y += e.mvDy * step;
+    e.mvLeft -= step;
+    if (e.mvLeft <= 0){
+      e.mvState = 0;  e.mvT = 0;
+      this.nextOrbitFor(e, c);
+    }
+  }
+};
+/* 다음에 돌 시간(모기 · 까마귀) — 난수 없이 범위 [orbitMinSec, orbitMaxSec) 안에서 황금비 걸음으로 돌린다(늘 범위 안이다). */
+World.prototype.nextOrbitFor = function(e, c){
+  var lo = c.orbitMinSec, span = c.orbitMaxSec - c.orbitMinSec;
+  var g = (e.mvFor - lo) + 0.618 * span;
+  e.mvFor = lo + (span > 0 ? g - Math.floor(g / span) * span : 0);
+};
+
+/* 🥚 알을 깨운다(40단계). moveEnemies 가 모은 대기열을 훑기가 끝난 뒤 처리한다.
+   이미 부서진 알(같은 프레임에 무기에 맞아 풀로 돌아갔다)은 건너뛴다. 동시 상한은 링 스폰과 똑같이 지킨다. */
+World.prototype.hatchEggs = function(){
+  var max = this.config.spawn.maxAlive;
+  for (var i = 0; i < this._hatchN; i++){
+    var e = this._hatchQ[i];
+    this._hatchQ[i] = null;
+    if (!e.active || e.hatchT > 0) continue;
+    var x = e.x, y = e.y, into = this.config.enemies[e.typeId].egg.hatchType;
+    this.enemies.release(e);
+    if (this.enemies.activeCount < max) this.spawnEnemy(into, x, y);
+  }
+  this._hatchN = 0;
+};
+
+/* 👑 보스 공격(40단계). 1인 판은 updateFuses 다음, 협동은 fusesCoop 다음에 한 번. 보스가 없거나 공격이 없으면
+   (스테이지 1~5의 쥐 보스) 곧장 돌아간다 — 난수를 안 뽑고 계산 순서도 안 바뀐다.
+   겨누는 고양이 = 서 있는 고양이 중 가까운 쪽(moveEnemies 의 쫓기와 같은 규칙, 같은 거리면 1P). */
+World.prototype.bossAttackTick = function(dt){
+  var b = this.boss;
+  if (b === null || !b.atk || !b.active) return;
+  if (this.gameOver || this.cleared || this.benchMode) return;
+  if (b.atkShow > 0) b.atkShow -= dt;
+  var a = b.atk, tp = this.player;
+  if (this.cats !== null){
+    var c0 = this.cats[0].player, c1 = this.cats[1].player;
+    var d0 = (c0.x - b.x) * (c0.x - b.x) + (c0.y - b.y) * (c0.y - b.y);
+    var d1 = (c1.x - b.x) * (c1.x - b.x) + (c1.y - b.y) * (c1.y - b.y);
+    // catDown — 지금 차례 고양이의 down 은 묶음에 아직 안 옮겨졌을 수 있다(이번 프레임에 접촉 · 열매로 쓰러진 경우)
+    tp = (this.catDown(0) || (!this.catDown(1) && d1 < d0)) ? c1 : c0;
+  }
+  if (b.atkState !== 0) a = b.atkCfg;   // 42단계 — 지금 하는 공격의 설정(번갈아 하는 보스)
+  if (b.atkState === 0){
+    b.atkCd -= dt;
+    if (b.atkCd > 0) return;
+    // 42단계: 번갈아(alt) — 홀수 번째 공격은 alt 의 것. alt 가 없는 보스(벌레 · 새)는 늘 같은 설정이다.
+    if (a.alt && (b.atkK & 1)) a = a.alt;
+    b.atkK++;
+    b.atkCfg = a;
+    var dx = tp.x - b.x, dy = tp.y - b.y, len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 1e-6){ dx = 1; dy = 0; len = 1; }
+    if (a.kind === 'brood'){
+      this.layEggs(b, -dx / len, -dy / len);
+      b.atkCd = a.everySec;
+      return;
+    }
+    if (a.kind === 'bombs'){                // 41단계 — 왕비둘기의 똥 폭격(예고는 도화선이 한다)
+      this.dropBombs(tp, a);
+      b.atkCd = a.everySec;
+      return;
+    }
+    if (a.kind === 'summon'){               // 42단계 — 사냥개의 불러 모으기(예고는 두더지와 같은 장치가 한다)
+      this.summonAround(tp, a);
+      b.atkCd = a.everySec;
+      return;
+    }
+    b.atkState = 1;  b.atkT = 0;  b.atkN = 0;
+    if (a.kind === 'rush'){
+      // 42단계 — 큰 돌진: 방향을 굳히고(atkX·atkY) 남은 거리를 atkOx 에 둔다. 달리는 동안 몸은 안 닿는다(돌진 피해만).
+      b.atkX = dx / len;  b.atkY = dy / len;  b.atkOx = a.dist;
+      return;
+    }
+    if (a.kind === 'leap'){
+      b.atkX = tp.x;  b.atkY = tp.y;     // 그림자 원 — 이 순간의 고양이 자리에 굳는다
+      b.atkOx = b.x;  b.atkOy = b.y;
+      b.noTouch = true;                  // 날아오른 동안 몸으로 안 때린다
+    } else {
+      b.atkX = dx / len;  b.atkY = dy / len;   // 조준 방향 — 이 순간에 굳는다
+    }
+    return;
+  }
+  b.atkT += dt;
+  if (a.kind === 'rush'){
+    if (b.atkT < a.warnSec) return;          // 예고 — 굵은 줄(셸)
+    b.noTouch = true;
+    var rs = a.speed * dt;
+    if (rs > b.atkOx) rs = b.atkOx;
+    b.x += b.atkX * rs;  b.y += b.atkY * rs;
+    if (this.cats !== null) this.clampToArena(b);
+    b.atkOx -= rs;
+    this.hitCatsInCircle(b.x, b.y, a.width / 2, a.damage);   // 셸이 그리는 줄의 폭과 같다(검수 지적)
+    if (b.atkOx <= 1e-9){ b.atkState = 0;  b.atkCd = a.everySec;  b.noTouch = false; }
+    return;
+  }
+  if (a.kind === 'bark'){
+    if (b.atkT < a.warnSec) return;          // 예고 — 퍼지는 고리(셸)
+    b.atkState = 0;  b.atkCd = a.everySec;  b.atkShow = a.showSec;
+    this.barkAt(b.x, b.y, a);
+    return;
+  }
+  if (a.kind === 'leap'){
+    var f = b.atkT / a.warnSec;
+    if (f > 1) f = 1;
+    b.x = b.atkOx + (b.atkX - b.atkOx) * f;
+    b.y = b.atkOy + (b.atkY - b.atkOy) * f;
+    if (b.atkT < a.warnSec) return;
+    b.atkShow = a.showSec;
+    this.hitCatsInCircle(b.atkX, b.atkY, a.radius, a.damage);
+    b.atkN++;
+    // 41단계 — chain: 내려앉자마자 그때의 고양이 자리로 다시 덮친다(외눈 까마귀 — 세 번). 없으면 1번(왕바퀴).
+    if (a.chain && b.atkN < a.chain){
+      // 협동: 방금 그 덮치기로 겨눈 고양이가 쓰러졌으면 서 있는 다른 고양이를 겨눈다(검수 지적)
+      if (this.cats !== null && tp === this.cats[0].player && this.catDown(0)) tp = this.cats[1].player;
+      else if (this.cats !== null && tp === this.cats[1].player && this.catDown(1)) tp = this.cats[0].player;
+      b.atkT = 0;  b.atkX = tp.x;  b.atkY = tp.y;  b.atkOx = b.x;  b.atkOy = b.y;
+      return;
+    }
+    b.atkState = 0;  b.atkCd = a.everySec;  b.noTouch = false;
+    return;
+  }
+  if (a.kind === 'fan'){
+    // 41단계 — 까마귀 왕의 깃털 부채: 조준이 끝나면 count 발을 굳힌 방향 둘레로 spreadDeg 간격에 한꺼번에
+    if (b.atkT < a.aimSec) return;
+    var base = Math.atan2(b.atkY, b.atkX), half = (a.count - 1) / 2;
+    for (var fi = 0; fi < a.count; fi++){
+      var fa = base + (fi - half) * a.spreadDeg * Math.PI / 180;
+      this.fireBossShotDir(b, a, Math.cos(fa), Math.sin(fa));
+    }
+    b.atkState = 0;  b.atkCd = a.everySec;
+    return;
+  }
+  // volley — 조준이 끝나면 gapSec 마다 한 발씩, count 발을 다 쏘면 쉼
+  while (b.atkN < a.count && b.atkT >= a.aimSec + b.atkN * a.gapSec){
+    this.fireBossShot(b, a);
+    b.atkN++;
+  }
+  if (b.atkN >= a.count){ b.atkState = 0;  b.atkCd = a.everySec; }
+};
+
+// 왕모기의 침 한 발. 열매 풀을 같이 쓴다(새총쥐의 동시 상한과는 따로) — 풀이 꽉 찼으면 조용히 넘어간다.
+World.prototype.fireBossShot = function(b, a){
+  this.fireBossShotDir(b, a, b.atkX, b.atkY);
+};
+// 방향(ux, uy)을 주는 한 발(41단계 — 깃털 부채가 쓴다)
+World.prototype.fireBossShotDir = function(b, a, ux, uy){
+  var s = this.shots.spawn();
+  if (!s) return;
+  s.x = b.x;  s.y = b.y;
+  s.vx = ux * a.shotSpeed;
+  s.vy = uy * a.shotSpeed;
+  s.life = a.shotLifeSec;
+  s.radius = a.shotRadius;
+  s.dmg = a.shotDamage;
+  this.shotsFired++;
+};
+
+/* 💩 왕비둘기의 똥 폭격(41단계) — 고양이 자리(tp) 가운데 하나와 spread 거리 둘레 넷에 도화선을 놓는다.
+   폭탄쥐 도화선과 같은 장치(예고 · 그림 · 무적 · 받는 피해 배율 · 쓰러짐)인데 쥐는 안 다친다(enemyBase 0 — updateFuses 가 건너뛴다).
+   풀이 꽉 차면 남은 것은 조용히 안 놓는다. 난수를 안 쓴다. */
+World.prototype.dropBombs = function(tp, a){
+  for (var i = 0; i < 5; i++){
+    var f = this.fuses.spawn();
+    if (!f) return;
+    f.x = tp.x + (i === 1 ? a.spread : i === 2 ? -a.spread : 0);
+    f.y = tp.y + (i === 3 ? a.spread : i === 4 ? -a.spread : 0);
+    f.left = a.fuseSec;  f.show = 0;  f.radius = a.radius;
+    f.playerDmg = a.damage;  f.enemyBase = 0;  f.showSec = a.showSec;
+    f.stamp = this.fuseTick;
+    if (this.fuses.activeCount > this.fusesPeak) this.fusesPeak = this.fuses.activeCount;
+  }
+};
+
+/* 🐕 사냥개의 불러 모으기(42단계) — 고양이(tp) 둘레 네 곳(대각선 · dist)에 예고를 띄운다. 두더지와 같은 예고 풀 ·
+   같은 그림 · 같은 흐름(updateWarns 가 그 자리에서 type 을 켠다 — 동시 상한도 거기서 지킨다). 풀이 꽉 차면 조용히 넘어간다. */
+World.prototype.summonAround = function(tp, a){
+  for (var i = 0; i < a.count; i++){
+    var wn = this.warns.spawn();
+    if (!wn) return;
+    var ang = Math.PI / 4 + i * Math.PI * 2 / a.count;
+    wn.x = tp.x + Math.cos(ang) * a.dist;
+    wn.y = tp.y + Math.sin(ang) * a.dist;
+    wn.left = a.warnSec;
+    wn.typeId = a.type;
+    if (this.cats !== null) this.clampToArena(wn);
+  }
+};
+
+/* 🐕 큰 개의 짖기(42단계) — (x, y) 둘레 radius 안의 서 있는 고양이를 바깥으로 민다(push 를 pushSec 에 걸쳐 — step 이 옮긴다)
+   그리고 damage(열매와 같은 규칙 — 무적 중이면 피해만 없다, 밀리기는 한다). 협동은 고양이마다(지금 차례가 아닌 고양이는 묶음에 적는다). */
+World.prototype.barkAt = function(x, y, a){
+  var reach = a.radius + this.config.player.radius, n = this.cats === null ? 1 : 2;
+  for (var k = 0; k < n; k++){
+    if (this.cats !== null && this.catDown(k)) continue;
+    var q = this.cats === null ? this.player : this.cats[k].player;
+    var dx = q.x - x, dy = q.y - y, d2 = dx * dx + dy * dy;
+    if (d2 > reach * reach) continue;
+    var d = Math.sqrt(d2), vx = d > 1e-6 ? dx / d : 1, vy = d > 1e-6 ? dy / d : 0;
+    if (q.invuln <= 0){
+      q.hp -= a.damage * this.metaMult.taken;
+      q.invuln = this.config.combat.invulnSec + this.metaMult.invulnAdd;
+      if (q.hp <= 0){
+        if (this.cats !== null) this.useCat(k);
+        if (this.playerDown()) return;
+        if (this.cats !== null && this.catDown(k)) continue;   // 쓰러졌으면 밀지 않는다(검수 지적)
+      }
+    }
+    var v = a.push / a.pushSec;
+    if (this.cats === null || k === this.catTurn){ this.pushT = a.pushSec;  this.pushX = vx * v;  this.pushY = vy * v; }
+    else { this.cats[k].pushT = a.pushSec;  this.cats[k].pushX = vx * v;  this.cats[k].pushY = vy * v; }
+  }
+};
+
+// 여왕벌레의 알. (bx, by) 는 고양이 반대쪽 단위 방향. 가운데 하나를 기준으로 spreadRad 씩 벌린다(난수 없음).
+World.prototype.layEggs = function(b, bx, by){
+  var a = b.atk, base = Math.atan2(by, bx), max = this.config.spawn.maxAlive;
+  for (var i = 0; i < a.eggs; i++){
+    if (this.enemies.activeCount >= max) return;
+    var ang = base + (i - (a.eggs - 1) / 2) * a.spreadRad;
+    var e = this.spawnEnemy('egg', b.x + Math.cos(ang) * a.dist, b.y + Math.sin(ang) * a.dist);
+    if (e !== null && this.cats !== null) this.clampToArena(e);
+  }
+};
+
+/* 원 (x, y, r) 안의 서 있는 고양이마다 dmg. 열매와 같은 규칙 — 무적 중이면 안 맞고, 받는 피해 배율 · 무적 · 쓰러짐을 같이 쓴다.
+   협동은 1P 먼저, 쓰러지는 고양이를 지금 차례로 꺼내 playerDown 을 부른다(shotsCoop 과 같다). */
+World.prototype.hitCatsInCircle = function(x, y, r, dmg){
+  var reach = r + this.config.player.radius;
+  if (this.cats === null){
+    var p = this.player;
+    if (p.invuln > 0) return;
+    if ((p.x - x) * (p.x - x) + (p.y - y) * (p.y - y) > reach * reach) return;
+    p.hp -= dmg * this.metaMult.taken;
+    p.invuln = this.config.combat.invulnSec + this.metaMult.invulnAdd;
+    if (p.hp <= 0) this.playerDown();
+    return;
+  }
+  for (var k = 0; k < 2; k++){
+    if (this.catDown(k)) continue;
+    var q = this.cats[k].player;
+    if (q.invuln > 0) continue;
+    if ((q.x - x) * (q.x - x) + (q.y - y) * (q.y - y) > reach * reach) continue;
+    q.hp -= dmg * this.metaMult.taken;
+    q.invuln = this.config.combat.invulnSec + this.metaMult.invulnAdd;
+    if (q.hp <= 0){
+      this.useCat(k);
+      if (this.playerDown()) return;
+    }
+  }
 };
 
 /* 🍒 조준이 끝난 새총쥐가 열매 하나를 쏜다. 풀이 꽉 찼으면 조용히 넘어간다(게임이 멈추면 안 된다).
@@ -2837,7 +3527,7 @@ World.prototype.updateFuses = function(dt){
     if (f.left > 1e-9) continue;                   // 54프레임 × 1/60 의 부동소수 찌꺼기를 흡수한다
     f.left = 0;
     f.show = f.showSec;
-    this.bombsExploded++;
+    if (f.enemyBase > 0) this.bombsExploded++;   // 41단계 — 왕비둘기의 똥은 폭발로 안 센다(검수 지적)
     // 고양이
     if (p.invuln <= 0){
       var dx = p.x - f.x, dy = p.y - f.y;
@@ -2845,11 +3535,12 @@ World.prototype.updateFuses = function(dt){
       if (dx * dx + dy * dy <= reach * reach){
         p.hp -= f.playerDmg * this.metaMult.taken;
         p.invuln = this.config.combat.invulnSec + this.metaMult.invulnAdd;
-        this.bombHitsPlayer++;
+        if (f.enemyBase > 0) this.bombHitsPlayer++;
         if (p.hp <= 0 && this.playerDown()) return;   // 부활하면 판이 이어진다(남은 도화선도 계속 탄다)
       }
     }
     // 쥐 — 이 안에서 폭탄쥐가 죽으면 새 도화선이 생긴다(stamp === tick 이라 이번 순회에선 안 탄다)
+    if (f.enemyBase <= 0) continue;   // 41단계 — 왕비둘기의 똥은 쥐를 안 다친다(폭탄쥐 도화선은 늘 0 보다 크다)
     this._fuseX = f.x;
     this._fuseY = f.y;
     this._fuseR = f.radius;
@@ -2999,13 +3690,9 @@ World.prototype.enemyInfo = function(id){
   var fromMin = e.fromMin;
   var i;
   if (e.boss){
-    for (i = 0; i < this.config.bosses.length; i++){
-      if (this.config.bosses[i].typeId === id){
-        name = this.config.bosses[i].name;
-        fromMin = this.config.bosses[i].atMin;
-        break;
-      }
-    }
+    // 40단계 — 쥐 보스 목록 다음 스테이지마다의 목록에서 찾는다(bossEntry). 쥐 보스는 예전과 같은 항목이 나온다.
+    var be = this.bossEntry(id);
+    if (be !== null){ name = be.name; fromMin = be.atMin; }
   }
   /* 스테이지 전용 쥐(25단계). 적 표에는 등장 시각이 없으므로 스테이지 표에서 찾는다.
      stageOrder 고정 순서로 훑는다(for...in 금지). 새총쥐는 spawnInfo, 두목쥐는 첫 elites. */
@@ -3039,6 +3726,20 @@ World.prototype.enemyInfo = function(id){
       if (typeof st.contactMult === 'number') contactMult = st.contactMult;
     }
   }
+  // 40단계: 🥚 알처럼 보스가 낳는 적 — 그 보스가 나오는 스테이지 · 시각 · 배율로 보여 준다(스폰표에도 두목 표에도 없다).
+  if (stageOnly === null && e.laidBy){
+    for (i = 0; i < order.length && stageOnly === null; i++){
+      var ls = stages && stages[order[i]];
+      if (!ls || !ls.bosses) continue;
+      for (var lj = 0; lj < ls.bosses.length; lj++){
+        if (ls.bosses[lj].typeId !== e.laidBy) continue;
+        stageOnly = ls.id;  fromMin = ls.bosses[lj].atMin;
+        if (typeof ls.enemyHpMult === 'number') hpMult = ls.enemyHpMult;
+        if (typeof ls.contactMult === 'number') contactMult = ls.contactMult;
+        break;
+      }
+    }
+  }
   var lateMin = this.config.bosses[this.config.bosses.length - 1].atMin;
   var scale = 1 + lateMin * this.config.spawn.hpPerMin;
   // 두목쥐는 표의 체력이 최종값이라 후반 체력(hpLate)이 없다 — 보스와 같다.
@@ -3051,6 +3752,7 @@ World.prototype.enemyInfo = function(id){
     stageOnly: stageOnly,          // 이 스테이지에서만 나온다(없으면 null)
     eliteHps: eliteHps,            // 두목쥐: 나올 때마다의 체력 [300, 900, 1500]
     eliteMins: eliteMins,          // 두목쥐: 나오는 시각(분) [2.5, 7.5, 12.5]
+    attack:    e.attack || null,                          // 42단계 — 보스 공격 설정(도감의 "공격" 줄)
     range:     e.ranged ? e.ranged.range : null,        // 새총쥐 사거리
     shotDamage: e.ranged ? e.ranged.shotDamage : null,  // 새총쥐 열매 피해
     // 💣 폭탄쥐(29단계). 쥐 피해는 체력과 같은 규칙으로 그 스테이지 배율을 건 값(갓 나온 폭탄쥐 체력과 같다).
@@ -3116,6 +3818,9 @@ World.prototype.reset = function(starterId, stageId){
     this.stage = stageId;
     this.stageCfg = this.config.stages[stageId];
   }
+  this.bossList = this.bossListFor(this.stageCfg);   // 40단계 — 스테이지 1~5는 CONFIG.bosses 그대로
+  this._hatchN = 0;
+  this.pushT = 0;  this.pushX = 0;  this.pushY = 0;   // 42단계
   this.shots.releaseAll();
   this.aimingCount = 0;
   this.shotsFired = 0;
@@ -3366,7 +4071,7 @@ World.prototype.restore = function(s){
   this.xp      = safeNum(s.xp);
   this.kills   = safeInt(s.kills, 0, Number.MAX_SAFE_INTEGER || 9007199254740991, 0);
   this.coins   = safeNum(s.coins);
-  this.bossIndex = safeInt(s.bossIndex, 0, this.config.bosses.length, 0);
+  this.bossIndex = safeInt(s.bossIndex, 0, this.bossList.length, 0);   // 40단계 — reset 이 그 스테이지의 목록으로 바꿔 뒀다
   this.nukesTaken = safeInt(s.nukesTaken, 0, 100, 0);
   this.pendingChoices = safeInt(s.pendingChoices, 0, this.level, 0);
   // 다시 뽑기: 이 기능이 없던 시절의 저장에는 필드 자체가 없다. 그때는 만석으로 준다.
@@ -3532,7 +4237,9 @@ World.prototype.damageEnemy = function(e, amount, source){
   e.hp -= amount;
   e.hitFlash = 0.12;                  // 렌더가 흰색으로 번쩍이는 데 쓴다(초)
   if (e.hp > 0) return false;
-  this.kills++;
+  // 40단계: 🥚 알은 잡은 수에 안 센다(보석 · 코인도 없다). 알이 아닌 적은 예전 그대로 센다.
+  var kt = this.config.enemies[e.typeId];
+  if (!(kt && kt.egg)) this.kills++;
   if (e.elite) this.elitesKilled++;   // 두목쥐(25단계) — 집계용
   var gain = this.coinGain(e.typeId);
   if (this.cats !== null) gain *= this.coopCfg().coinMult;   // 36단계 — 협동 판만(1인 판은 값 그대로)
@@ -3707,6 +4414,18 @@ if (I18N){
         var sid = CONFIG.stageOrder[i];
         var sn = I18N.stages[sid];
         if (typeof sn === 'string' && CONFIG.stages[sid]) CONFIG.stages[sid].name = sn;
+      }
+    }
+    // 40단계 — 동네 이름 · 스테이지마다의 보스 목록(벌레 동네)도 같은 표로 덮는다.
+    for (i = 0; i < CONFIG.stageOrder.length; i++){
+      var st2 = CONFIG.stages[CONFIG.stageOrder[i]];
+      if (!st2) continue;
+      if (st2.town && I18N.towns && typeof I18N.towns[st2.id] === 'string') st2.town = I18N.towns[st2.id];
+      if (st2.bosses && I18N.bosses){
+        for (var bj = 0; bj < st2.bosses.length; bj++){
+          var bn2 = I18N.bosses[st2.bosses[bj].typeId];
+          if (typeof bn2 === 'string') st2.bosses[bj].name = bn2;
+        }
       }
     }
     var id2, k2;
@@ -4834,11 +5553,11 @@ World.prototype.bossTick = function(){
     this.bossIndex++;
     // 잡은 순간부터 유예 시작 — spawnRate 가 이 시각까지 배수를 끌어올린다
     this.bossEaseUntil = this.elapsed + this.config.spawn.bossEaseSec;
-    if (this.bossIndex >= this.config.bosses.length) this.cleared = true;
+    if (this.bossIndex >= this.bossList.length) this.cleared = true;
     else this.dropBossBox(deadX, deadY);   // 마지막 보스는 안 준다 — 판이 끝나므로 먹을 수가 없다
   }
   if (this.boss) return;                          // 이미 싸우는 중
-  var list = this.config.bosses;
+  var list = this.bossList;                       // 40단계 — 스테이지 1~5는 CONFIG.bosses 그대로
   if (this.bossIndex >= list.length) return;      // 다 잡았다
   var next = list[this.bossIndex];
   if (this.elapsed / 60 < next.atMin) return;
@@ -4997,11 +5716,16 @@ World.prototype.recycleFarEnemies = function(){
     var ang = this.random() * Math.PI * 2;
     e.x = this.player.x + Math.cos(ang) * ring;
     e.y = this.player.y + Math.sin(ang) * ring;
+    if (e.mvKind >= 3) e.mvState = 0;   // 41단계 — 새는 옮겨진 자리에서 다시 겨눈다(굳힌 방향 · 내려앉을 자리를 버린다)
+    if (e === this.boss && e.atkState !== 0 && e.atkCfg.kind === 'rush'){   // 42단계 — 돌진 중에 옮겨진 보스는 멈춘다(검수 지적)
+      e.atkState = 0;  e.noTouch = false;  e.atkCd = e.atkCfg.everySec;
+    }
   }
 };
 // 두더지 예고를 띄운다. 예고는 적이 아니므로 어떤 판정에도 걸리지 않는다.
 World.prototype.warnTick = function(dt){
   if (this.gameOver || this.benchMode) return;
+  if (this.stageCfg && this.stageCfg.noMole) return;   // 40단계 — 벌레 동네엔 두더지가 없다(난수를 뽑기 전에 돌아간다)
   var t = this.config.enemies.mole;
   if (this.elapsed / 60 < t.fromMin) return;
   this.warnAcc += dt * t.perSec;
@@ -5327,9 +6051,20 @@ World.prototype.spawnTick = function(dt){
     if (this.enemies.activeCount >= cfg.maxAlive) continue;
     var ang = this.random() * Math.PI * 2;
     if (this.cats !== null) ang = this.coopSpawnAngle(ang, ring);   // 협동(33단계)
-    this.spawnEnemy(this.pickSpawnType(),
+    var se = this.spawnEnemy(this.pickSpawnType(),
       this.player.x + Math.cos(ang) * ring,
       this.player.y + Math.sin(ang) * ring);
+    // 40단계 — 모기는 떼(swarm)로 온다. 첫 마리 옆에 정해진 간격으로 나머지를 켠다(난수 없음 · 동시 상한은 지킨다).
+    if (se !== null && se.mv !== null && se.mv.swarm > 1) this.spawnSwarm(se, ang);   // 41단계 — 비둘기도(지그재그에는 swarm 이 없다)
+  }
+};
+World.prototype.spawnSwarm = function(first, ang){
+  var n = first.mv.swarm, max = this.config.spawn.maxAlive;
+  var sx = -Math.sin(ang), sy = Math.cos(ang);   // 링의 접선 방향으로 늘어놓는다
+  for (var i = 1; i < n; i++){
+    if (this.enemies.activeCount >= max) return;
+    var off = (i % 2 ? 1 : -1) * 18 * Math.ceil(i / 2);
+    this.spawnEnemy(first.typeId, first.x + sx * off, first.y + sy * off);
   }
 };
 // 한 스텝 진행 — 실제 게임과 봇 시뮬이 반드시 이 함수 하나를 공유한다.
@@ -5348,6 +6083,7 @@ World.prototype.update = function(dt){
   this.resolveContacts(dt);
   this.updateShots(dt);     // 🍒 몸에 닿은 피해 다음 — 무적(invuln)을 같이 쓴다(25단계)
   this.updateFuses(dt);     // 💣 열매 다음 — 같은 무적을 쓴다(29단계). 도화선이 없으면 바로 돌아간다
+  this.bossAttackTick(dt);  // 👑 40단계 — 공격이 있는 보스(벌레 동네)만. 쥐 보스는 곧장 돌아간다
   this.regenTick(dt);       // 숨 고르기(26단계) — 이번 프레임의 피해를 다 받은 뒤에 찬다
   this.updateGems(dt);
   this.recycleFarEnemies();
@@ -5396,6 +6132,7 @@ World.prototype.updateCoop = function(dt){
     this.contactsCoop(dt);
     this.shotsCoop(dt);
     this.fusesCoop(dt);
+    this.bossAttackTick(dt);   // 👑 40단계 — 1인 판과 같은 자리(열매 · 도화선 다음)
     this.reviveTick(dt);       // 34단계 — 이번 프레임의 피해를 다 받은 뒤(이번에 쓰러진 고양이는 0 에서 시작)
     for (k = 0; k < 2; k++){ this.useCat(k); if (this.down === 0) this.regenTick(dt); }
     for (k = 0; k < 2; k++){ this.useCat(k); if (this.down === 0) this.updateGems(dt); }
@@ -5514,7 +6251,7 @@ World.prototype.fusesCoop = function(dt){
     if (f.left > 1e-9) continue;
     f.left = 0;
     f.show = f.showSec;
-    this.bombsExploded++;
+    if (f.enemyBase > 0) this.bombsExploded++;   // 41단계 — 왕비둘기의 똥은 폭발로 안 센다(검수 지적)
     for (var k = 0; k < 2; k++){
       if (this.catDown(k)) continue;   // 34단계: 쓰러진 고양이는 안 맞는다
       var p = this.cats[k].player;
@@ -5524,12 +6261,13 @@ World.prototype.fusesCoop = function(dt){
       if (dx * dx + dy * dy > reach * reach) continue;
       p.hp -= f.playerDmg * this.metaMult.taken;
       p.invuln = this.config.combat.invulnSec + this.metaMult.invulnAdd;
-      this.bombHitsPlayer++;
+      if (f.enemyBase > 0) this.bombHitsPlayer++;
       if (p.hp <= 0){
         this.useCat(k);
         if (this.playerDown()) return;
       }
     }
+    if (f.enemyBase <= 0) continue;   // 41단계 — 왕비둘기의 똥은 쥐를 안 다친다(폭탄쥐 도화선은 늘 0 보다 크다)
     this._fuseX = f.x;
     this._fuseY = f.y;
     this._fuseR = f.radius;
@@ -5563,6 +6301,10 @@ World.prototype.recycleCoop = function(){
     var ang = this.coopSpawnAngle(this.random() * Math.PI * 2, ring);
     e.x = this.player.x + Math.cos(ang) * ring;
     e.y = this.player.y + Math.sin(ang) * ring;
+    if (e.mvKind >= 3) e.mvState = 0;   // 41단계 — 1인 판의 recycleFarEnemies 와 같다(검수 지적)
+    if (e === this.boss && e.atkState !== 0 && e.atkCfg.kind === 'rush'){   // 42단계 — 돌진 중에 옮겨진 보스는 멈춘다(검수 지적)
+      e.atkState = 0;  e.noTouch = false;  e.atkCd = e.atkCfg.everySec;
+    }
   }
 };
 // 화면 크기에 맞춰 격자를 키운다. CONFIG 의 cols/rows 는 최소값으로 쓴다.
@@ -5754,13 +6496,60 @@ var GROUND_PALETTES_S5 = {
             s:'#4e3f46', S:'#3c2f35', p:'#4a2c33', P:'#3a2228', f:'#6e3c58' }
 };
 
+/* 40단계: 스테이지 6(벌레 동네) 바닥 — **이끼 낀 땅**(주인 선택: 시안의 가). 짙은 올리브, 밤 → 새벽 → 낮으로 조금씩 밝다.
+   벌레가 지금의 어느 쥐보다 어둡다(왕바퀴 몸통 #8a3a20 이 가장 어둡다) — 어느 칸도 그보다 어둡게 눌렀다.
+   붉은 갈색 벌레가 보색 쪽(초록)에서 튄다. 꽃 칸(f)은 이 동네에서 "마른 잎" 색으로 쓴다(새 장식 leaf · 원래 꽃이 같이 쓴다) —
+   벌레의 갈색과 헷갈리지 않게 노란 올리브로, 보석(파랑 · 초록)과도 멀게 어둡게 둔다. */
+var GROUND_PALETTE_IDS_S6 = ['night6','dawn6','day6'];
+var GROUND_PALETTES_S6 = {
+  night6: { g:'#1c2014', G:'#171a10', h:'#22271a', H:'#292f1f', d:'#12150c',
+            s:'#30322a', S:'#24261f', p:'#2a3818', P:'#1f2a12', f:'#3e3a1c' },
+  dawn6:  { g:'#212617', G:'#1b2012', h:'#282e1d', H:'#2f3622', d:'#161a0f',
+            s:'#36382e', S:'#292b23', p:'#30401c', P:'#243115', f:'#443f1f' },
+  day6:   { g:'#272d1a', G:'#212615', h:'#2f3621', H:'#373f27', d:'#1b2012',
+            s:'#3c3f33', S:'#2f3128', p:'#374820', P:'#2a3818', f:'#4a4420' }
+};
+
 /* 30단계: 스테이지 → 바닥 팔레트 묶음. 셸이 굽기와 그리기에서 번호로 찾는다(손으로 === 2 / === 3 을 나열하지 않는다).
-   스테이지 1은 위의 GROUND_PALETTES 를 따로 굽는다 — 여기 없는 번호는 스테이지 1 바닥으로 그린다. */
+   스테이지 1은 위의 GROUND_PALETTES 를 따로 굽는다 — 여기 없는 번호는 스테이지 1 바닥으로 그린다.
+   40단계: decorIds 가 있으면 그 장식 목록으로 굽는다(없으면 DECOR_IDS — 1~5는 그대로). 벌레 동네는 거미줄 · 마른 잎을 더한다. */
+/* 41단계: 스테이지 7(새 동네) 바닥 — **노을 진 기와지붕**(주인이 자는 동안 권하는 안 — 시안의 가). 짙은 붉은 흙빛, 밤 → 새벽 → 낮.
+   가장 어두운 새(까마귀 왕 몸 #3e4466)보다 모든 칸이 어둡다. 회색 비둘기 · 푸른 까마귀가 따뜻한 바탕에서 튄다.
+   꽃 칸(f)은 이 동네에서 "떨어진 깃털" 색(장식 feather · 원래 꽃이 같이 쓴다) — 보석과 먼 흐린 회보라. */
+var GROUND_PALETTE_IDS_S7 = ['night7','dawn7','day7'];
+var GROUND_PALETTES_S7 = {
+  night7: { g:'#241b14', G:'#1e1610', h:'#2b2119', H:'#33271d', d:'#17110c',
+            s:'#362d26', S:'#29221c', p:'#33251a', P:'#261b12', f:'#3a3a44' },
+  dawn7:  { g:'#2b2119', G:'#241b14', h:'#33271d', H:'#3b2d22', d:'#1d1610',
+            s:'#3e342c', S:'#2f2720', p:'#3a2a1c', P:'#2c2015', f:'#3e3e4a' },
+  day7:   { g:'#32271d', G:'#2a2018', h:'#3a2d22', H:'#433427', d:'#231a13',
+            s:'#463b32', S:'#362d25', p:'#42301f', P:'#332518', f:'#424250' }
+};
+
+/* 42단계: 스테이지 8(개 동네) 바닥 — **비 오는 밤 골목**(주인이 자는 동안 권하는 안 — 시안의 가). 짙은 푸른 회색, 밤 → 새벽 → 낮.
+   가장 어두운 개(큰 개 몸 #6a4630)보다 모든 칸이 어둡다. 갈색 · 흰 개가 차가운 바탕에서 튄다. 풀 칸(p · P)은 물웅덩이 색,
+   꽃 칸(f)은 이 동네에서 "뼈다귀" 색(장식 bone · 원래 꽃이 같이 쓴다) — 보석과 먼 흐린 베이지. */
+var GROUND_PALETTE_IDS_S8 = ['night8','dawn8','day8'];
+var GROUND_PALETTES_S8 = {
+  night8: { g:'#1a1e24', G:'#15181d', h:'#20252c', H:'#272d35', d:'#111418',
+            s:'#2f343b', S:'#23272d', p:'#24323f', P:'#1b2631', f:'#463f31' },
+  dawn8:  { g:'#1e2329', G:'#191d22', h:'#242a31', H:'#2b323a', d:'#14171b',
+            s:'#353b43', S:'#282d34', p:'#2a3a4a', P:'#1f2c38', f:'#4a4234' },
+  day8:   { g:'#232830', G:'#1d2128', h:'#2a3038', H:'#313841', d:'#181b20',
+            s:'#3b414a', S:'#2d323a', p:'#304254', P:'#243240', f:'#4e4636' }
+};
+
 var GROUND_SETS = {
   2: { ids: GROUND_PALETTE_IDS_S2, palettes: GROUND_PALETTES_S2 },
   3: { ids: GROUND_PALETTE_IDS_S3, palettes: GROUND_PALETTES_S3 },
   4: { ids: GROUND_PALETTE_IDS_S4, palettes: GROUND_PALETTES_S4 },
-  5: { ids: GROUND_PALETTE_IDS_S5, palettes: GROUND_PALETTES_S5 }
+  5: { ids: GROUND_PALETTE_IDS_S5, palettes: GROUND_PALETTES_S5 },
+  6: { ids: GROUND_PALETTE_IDS_S6, palettes: GROUND_PALETTES_S6, late: true,   // late: 적 그림의 late 와 같은 이유
+       decorIds: ['stone','stones','tuft','blades','flower','web','leaf'] },
+  7: { ids: GROUND_PALETTE_IDS_S7, palettes: GROUND_PALETTES_S7, late: true,
+       decorIds: ['stone','stones','tuft','flower','feather','roof'] },
+  8: { ids: GROUND_PALETTE_IDS_S8, palettes: GROUND_PALETTES_S8, late: true,
+       decorIds: ['stone','stones','flower','puddle','bone'] }
 };
 
 /* 장식. 12×12 격자, 화면에 24px 로 그린다(도트 하나 = 2px — 바닥 타일과 같은 배율).
@@ -5835,6 +6624,99 @@ var DECOR = {
     '....pP......',
     '...pPP......',
     '...PPP......',
+    '............',
+    '............',
+    '............'
+  ]
+};
+
+/* 40단계 — 새 동네(6~)에만 까는 장식(GROUND_SETS[n].decorIds). DECOR 와 따로 둔다: DECOR_IDS 에 섞으면
+   스테이지 1~5의 바닥에도 깔린다. 같은 12×12 · 같은 팔레트 글자를 쓴다. 41단계에 이름을 DECOR_BUG → DECOR_TOWN 으로 넓혔다.
+   거미줄은 돌 색(s · S)이라 바탕보다 조금 밝을 뿐이다 — 물건처럼 보이면 안 된다. 마른 잎은 f(벌레 동네에서는 마른 잎 색) · P.
+   41단계: 깃털(f — 새 동네에서는 떨어진 깃털 색) · 기와 조각(s · S · H). */
+var DECOR_TOWN_IDS = ['web','leaf','feather','roof','puddle','bone'];
+var DECOR_TOWN = {
+  web: [
+    's....s....s.',
+    '.s...s...s..',
+    '..sSSsSSs...',
+    '..S.sss.S...',
+    '..S.s.s.S...',
+    'sssssssssss.',
+    '..S.s.s.S...',
+    '..S.sss.S...',
+    '..sSSsSSs...',
+    '.s...s...s..',
+    's....s....s.',
+    '............'
+  ],
+  leaf: [
+    '............',
+    '.......ff...',
+    '.....ffPPf..',
+    '....fPfPPf..',
+    '...fPPfPf...',
+    '..fPPfPPf...',
+    '..fPfPPf....',
+    '..fPPf......',
+    '...ff.......',
+    '..f.........',
+    '.f..........',
+    '............'
+  ],
+  feather: [
+    '............',
+    '..........f.',
+    '.........ff.',
+    '........fff.',
+    '.......fff..',
+    '......fff...',
+    '.....fff....',
+    '....fff.....',
+    '...ff.......',
+    '..f.........',
+    '.f..........',
+    '............'
+  ],
+  roof: [
+    '............',
+    '............',
+    '............',
+    '...SSSSSS...',
+    '..SssHsssS..',
+    '.SsssHssssS.',
+    '.SSSSSSSSSS.',
+    '............',
+    '............',
+    '............',
+    '............',
+    '............'
+  ],
+  // 42단계 — 물웅덩이(p · P — 개 동네에서는 물빛) · 뼈다귀(f — 개 동네에서는 뼈 색)
+  puddle: [
+    '............',
+    '............',
+    '............',
+    '....pppp....',
+    '..ppPPPPpp..',
+    '.pPPPPPPPPp.',
+    '..ppPPPPpp..',
+    '....pppp....',
+    '............',
+    '............',
+    '............',
+    '............'
+  ],
+  bone: [
+    '............',
+    '............',
+    '............',
+    '............',
+    '.ff......ff.',
+    '.ffffffffff.',
+    '.ff......ff.',
+    '............',
+    '............',
     '............',
     '............',
     '............'
@@ -5989,10 +6871,267 @@ var SPRITES = {
     "....dFffwwwwwwwwffFddFd.","....dwwd......dwwd......",
     ".....dd........dd......."
   ]
+  ],
+  // 🪳 바퀴벌레(40단계) — 위에서 본 모습, 오른쪽을 본다. 머리 뒤 등판의 옅은 테두리 · 날개 가운데 금 · 긴 더듬이.
+  // 다리 6개가 두 장에서 번갈아. 계획/40-시안-벌레-동네.html 의 글자 그대로(주인 승인). 금빛 바퀴 · 왕바퀴도 색만 바꿔 쓴다.
+  roach: [
+   ['......................D.',
+    '...D....D....D.......D..',
+    '....D...D...D.......D...',
+    '.....DDDDDDDDDDDDD.D....',
+    '...DDbllllbbbbDlllDD....',
+    '..DbllllbbbbbbDlbblDDD..',
+    '.DbllbbbbbbbbbDlbbbDbKD.',
+    '.DDDDDDDDDbbbbDlbbbDbKD.',
+    '.DbbbbbbbbbbbbDlbblDDD..',
+    '..DDbbbbbbbbbbDlllDD....',
+    '.....DDDDDDDDDDDDD.D....',
+    '....D...D...D.......D...',
+    '...D....D....D.......D..',
+    '......................D.'],
+   ['......................D.',
+    '....D....D...D.......D..',
+    '....D....D..D.......D...',
+    '.....DDDDDDDDDDDDD.D....',
+    '...DDbllllbbbbDlllDD....',
+    '..DbllllbbbbbbDlbblDDD..',
+    '.DbllbbbbbbbbbDlbbbDbKD.',
+    '.DDDDDDDDDbbbbDlbbbDbKD.',
+    '.DbbbbbbbbbbbbDlbblDDD..',
+    '..DDbbbbbbbbbbDlllDD....',
+    '.....DDDDDDDDDDDDD.D....',
+    '....D....D..D.......D...',
+    '....D....D...D.......D..',
+    '......................D.']
+  ],
+  // 🦟 모기(40단계) — 옆모습, 오른쪽을 본다. 날개가 위 ↔ 뒤로 파닥인다. 배의 흰 줄(l) · 날개(G) · 눈(K). 왕모기도 색만 바꾼다.
+  mosquito: [
+   ['.......DD.........',
+    '......DGGD........',
+    '.....DGGGD........',
+    '.....DGGD..DDD....',
+    '......DD.DbbbKD...',
+    '.DDDDDDDDbbbbbD...',
+    'DblblblbbbbbDDDDDD',
+    '.DDDDDDDDbbbD.....',
+    '.........D.D.D....',
+    '........D..D..D...',
+    '.......D...D...D..',
+    '......D....D....D.'],
+   ['..................',
+    '..................',
+    '..DDDD............',
+    '.DGGGGDD..DDD.....',
+    '..DDDDGGD.DbbbKD..',
+    '.DDDDDDDDbbbbbD...',
+    'DblblblbbbbbDDDDDD',
+    '.DDDDDDDDbbbD.....',
+    '.........D.D.D....',
+    '........D..D..D...',
+    '.......D...D...D..',
+    '......D....D....D.']
+  ],
+  // 👑 여왕벌레(40단계) — 위에서 본 모습. 알이 가득한 옅은 배(l 줄무늬) · 작은 왕관(y · Y — 쥐왕과 짝).
+  queen: [
+   ['...............D...D..........',
+    '.........DD.....D..D...D......',
+    '......DDDlbDDD..D..D...D......',
+    '....DDlbllbllbDD.D.D..D.......',
+    '...DbllbllbllbllDD.DD.D......D',
+    '..DlbllbllbllbllbDDlbD.......D',
+    '.DllbllbllbllbllblllbbDDDDDDD.',
+    '.DllbllbllbllbllblllbbbybybyD.',
+    '.DllbllbllbllbllbbbbbbbyyYyyD.',
+    'DbllbllbllbllbllbbbbbbbbbbbbD.',
+    'DbllbllbllbllbllbbbbbbbbbbbbD.',
+    '.DllbllbllbllbllbbbbbbbbbbKDD.',
+    '.DllbllbllbllbllbbbbbbbbbbbDD.',
+    '.DllbllbllbllbllblbbbbDDDDD..D',
+    '..DlbllbllbllbllbDDbbD........',
+    '...DbllbllbllbllDD.DD.D.......',
+    '....DDlbllbllbDD.D.D..D.......',
+    '......DDDlbDDD..D..D...D......',
+    '.........DD.....D..D...D......',
+    '...............D...D..........'],
+   ['..............D....D..........',
+    '.........DD....D...D...D......',
+    '......DDDlbDDD.D...D...D......',
+    '....DDlbllbllbDDD..D..D.......',
+    '...DbllbllbllbllDD.DD.D......D',
+    '..DlbllbllbllbllbDDlbD.......D',
+    '.DllbllbllbllbllblllbbDDDDDDD.',
+    '.DllbllbllbllbllblllbbbybybyD.',
+    '.DllbllbllbllbllbbbbbbbyyYyyD.',
+    'DbllbllbllbllbllbbbbbbbbbbbbD.',
+    'DbllbllbllbllbllbbbbbbbbbbbbD.',
+    '.DllbllbllbllbllbbbbbbbbbbKDD.',
+    '.DllbllbllbllbllbbbbbbbbbbbDD.',
+    '.DllbllbllbllbllblbbbbDDDDD..D',
+    '..DlbllbllbllbllbDDbbD........',
+    '...DbllbllbllbllDDD.D.D.......',
+    '....DDlbllbllbDD.D.D..D.......',
+    '......DDDlbDDD.D...D...D......',
+    '.........DD....D...D...D......',
+    '..............D....D..........']
+  ],
+  // 🥚 알(40단계) — 여왕벌레가 낳는다. 한 장(깨기 직전의 떨림은 셸이 그리는 자리를 흔든다).
+  egg: [
+   ['..DD..',
+    '.DllD.',
+    'DllllD',
+    'DlllbD',
+    'DlllbD',
+    'DllbbD',
+    '.DbbD.',
+    '..DD..']
+  ],
+  // 🐦 비둘기 — 옆모습, 오른쪽. 날개 위 ↔ 접힘 · 목의 초록빛(g) · 부리(Y) · 발(P) — 41단계 새 동네(계획/41-시안-새-동네.html 의 글자 그대로)
+  pigeon: [
+   ['....DDD...........',
+    '...DGGGD.....DDD..',
+    '...DGGGGD...DbbbD.',
+    '....DGGGD..DbbKbDY',
+    '.....DGGD..DgbbbD.',
+    '..DDDDDGDDDDgbbD..',
+    'DDbbbbbbbbbbbbD...',
+    '.DDllllllbbbbD....',
+    '...DDllllllbD.....',
+    '.....DDDDDDD......',
+    '.......P.P........',
+    '......PP.PP.......'],
+   ['..................',
+    '.............DDD..',
+    '............DbbbD.',
+    '...........DbbKbDY',
+    '..DDDDD....DgbbbD.',
+    '.DGGGGGDDDDDgbbD..',
+    'DDGGGGGGGGbbbbD...',
+    '.DDGGGGllbbbbD....',
+    '...DDllllllbD.....',
+    '.....DDDDDDD......',
+    '.......P.P........',
+    '......PP.PP.......']
+  ],
+  // 🐦‍⬛ 까마귀 — 옆모습, 오른쪽. 긴 꼬리 · 큰 부리(YY) — 41단계 새 동네(계획/41-시안-새-동네.html 의 글자 그대로)
+  crow: [
+   ['......DDD...........',
+    '.....DGGGD.....DDD..',
+    '.....DGGGGD...DbbbD.',
+    '......DGGGD..DbbKbYY',
+    '.......DGGD..DbbbbD.',
+    '....DDDDDGDDDDbbbD..',
+    'DDDDbbbbbbbbbbbbD...',
+    '.DDDDllllllbbbbD....',
+    '.....DDllllllbD.....',
+    '.......DDDDDDD......',
+    '.........D.D........',
+    '........DD.DD.......'],
+   ['....................',
+    '...............DDD..',
+    '..............DbbbD.',
+    '.............DbbKbYY',
+    '....DDDDD....DbbbbD.',
+    '...DGGGGGDDDDDbbbD..',
+    'DDDDGGGGGGGGbbbbD...',
+    '.DDDDGGGGllbbbbD....',
+    '.....DDllllllbD.....',
+    '.......DDDDDDD......',
+    '.........D.D........',
+    '........DD.DD.......']
+  ],
+  // 👑 까마귀 왕 — 까마귀 위에 왕관(y · Y) — 41단계 새 동네(계획/41-시안-새-동네.html 의 글자 그대로)
+  crowking: [
+   ['...............y.y.y',
+    '...............yYyy.',
+    '......DDD.....yyyyy.',
+    '.....DGGGD.....DDD..',
+    '.....DGGGGD...DbbbD.',
+    '......DGGGD..DbbKbYY',
+    '.......DGGD..DbbbbD.',
+    '....DDDDDGDDDDbbbD..',
+    'DDDDbbbbbbbbbbbbD...',
+    '.DDDDllllllbbbbD....',
+    '.....DDllllllbD.....',
+    '.......DDDDDDD......',
+    '.........D.D........',
+    '........DD.DD.......'],
+   ['...............y.y.y',
+    '...............yYyy.',
+    '..............yyyyy.',
+    '...............DDD..',
+    '..............DbbbD.',
+    '.............DbbKbYY',
+    '....DDDDD....DbbbbD.',
+    '...DGGGGGDDDDDbbbD..',
+    'DDDDGGGGGGGGbbbbD...',
+    '.DDDDGGGGllbbbbD....',
+    '.....DDllllllbD.....',
+    '.......DDDDDDD......',
+    '.........D.D........',
+    '........DD.DD.......']
+  ],
+  // 🐕 강아지 — 옆모습, 오른쪽. 귀(G) · 혀(P) · 다리 두 장 번갈아 — 42단계 개 동네(계획/42-시안-개-동네.html 의 글자 그대로)
+  puppy: [
+   ['....................',
+    '..............DD....',
+    '.............DGGDD..',
+    'D...........DbGbbbD.',
+    '.D..........DbbKbbbD',
+    '.DD.DDDDDDDDDbbbbbDD',
+    '..DDbbbbbbbbbbbblDP.',
+    '...DbbbbbbbbbbblD...',
+    '...DlllllbbbbbbD....',
+    '...DDlllllDDDDDD....',
+    '....DbD.....DbD.....',
+    '....DbD.....DbD.....',
+    '....DD......DD......'],
+   ['....................',
+    '..............DD....',
+    '.............DGGDD..',
+    'D...........DbGbbbD.',
+    '.D..........DbbKbbbD',
+    '.DD.DDDDDDDDDbbbbbDD',
+    '..DDbbbbbbbbbbbblDP.',
+    '...DbbbbbbbbbbblD...',
+    '...DlllllbbbbbbD....',
+    '...DDlllllDDDDDD....',
+    '...DbD.......DbD....',
+    '..DbD.........DbD...',
+    '..DD...........DD...']
+  ],
+  // 🐶 불독 — 납작하고 넓다. 늘어진 볼(l) · 짧은 다리 — 42단계 개 동네(계획/42-시안-개-동네.html 의 글자 그대로)
+  bulldog: [
+   ['......................',
+    '...............DDDD...',
+    '..............DGbbbbD.',
+    '..D...........DbbKbbbD',
+    '..DD.DDDDDDDDDDbbbbbbD',
+    '...DDbbbbbbbbbbbbblllD',
+    '...DbbbbbbbbbbbbbbDPD.',
+    '...DlllllllbbbbbbbD...',
+    '...DDllllllllbbbbD....',
+    '....DDDDDDDDDDDDDD....',
+    '....DbD.......DbD.....',
+    '....DD........DD......'],
+   ['......................',
+    '...............DDDD...',
+    '..............DGbbbbD.',
+    '..D...........DbbKbbbD',
+    '..DD.DDDDDDDDDDbbbbbbD',
+    '...DDbbbbbbbbbbbbblllD',
+    '...DbbbbbbbbbbbbbbDPD.',
+    '...DlllllllbbbbbbbD...',
+    '...DDllllllllbbbbD....',
+    '....DDDDDDDDDDDDDD....',
+    '...DbD.........DbD....',
+    '...DD..........DD.....']
   ]
 };
 
-var SPRITE_IDS = ['mouse','rat','fat','mole','king','king3','cat','catBlink'];
+var SPRITE_IDS = ['mouse','rat','fat','mole','king','king3','cat','catBlink',
+                  'roach','mosquito','queen','egg',
+                  'pigeon','crow','crowking',
+                  'puppy','bulldog'];   // 40단계 — 벌레 동네 · 41단계 — 새 동네 · 42단계 — 개 동네
 
 /* ── 27단계: 장비 도트 ─────────────────────────────────────────
    기준은 계획/27-장비-도트-시험판.html 의 <script id="proto"> 다. 아래 격자·목록은 그 블록을
@@ -6745,9 +7884,42 @@ var ENEMY_ART = {
   brute:   { sprite: 'fat', tint: { b:'#d9a520', l:'#f3d27a' }, flip: true },
   // 29단계 — 스테이지 3 전용 폭탄쥐: 시궁쥐를 주황으로. 처음엔 까맣게(#3a3a3a) 했는데 스테이지 3의
   // 어두운 붉은 바닥에 묻혀 안 보였다(화면 확인). 폭발 잔상(주황)과 같은 계열이다. 등의 불은 셸이 따로 깜빡인다.
-  bomber:  { sprite: 'rat', tint: { b:'#e8622a', l:'#ffb070' }, flip: true }
+  bomber:  { sprite: 'rat', tint: { b:'#e8622a', l:'#ffb070' }, flip: true },
+  /* 40단계 — 벌레 동네. 새로 그린 그림 넷(roach · mosquito · queen · egg)에 색을 입힌다(계획/40-시안-벌레-동네.html 그대로).
+     테두리(D)까지 덮는 까닭: 공용 테두리(#2b1d16)는 쥐의 갈색에 맞춘 색이라 벌레의 붉은 갈색 · 회색과 겉돈다.
+     금빛 바퀴 · 왕바퀴 · 왕모기는 바퀴벌레 · 모기 그림에 색만 바꾼다(두목쥐 · 대왕쥐와 같은 수법).
+     late: 셸이 시작할 때 굽지 않고 처음 쓸 때 굽는다(셸의 enemyBaked). 시작할 때 구우면 뒤에 만드는 캔버스의 순번이 밀려
+     1인 판 화면 지문(35단계 — 캔버스를 순번으로 적는다)이 바뀐다. 41 · 42단계의 새 적도 late 로 둔다. */
+  roach:     { sprite: 'roach',    tint: { D:'#1e120a', b:'#7b4526', l:'#b8743f' }, flip: true, late: true },
+  mosquito:  { sprite: 'mosquito', tint: { D:'#15151c', b:'#5a5d6e', l:'#eeeef4', G:'#b9c6d6', K:'#c0392b' }, flip: true, late: true },
+  // 알은 정면이 없다 — 뒤집으면 고양이가 지나칠 때마다 좌우가 튄다(두더지와 같은 이유)
+  egg:       { sprite: 'egg',      tint: { D:'#3a2a14', b:'#d8c08a', l:'#fbf0d2' }, flip: false, late: true },
+  goldroach: { sprite: 'roach',    tint: { D:'#3a2608', b:'#d9a520', l:'#f3d27a' }, flip: true, late: true },
+  bigroach:  { sprite: 'roach',    tint: { D:'#1e0c06', b:'#8a3a20', l:'#c86a3a' }, flip: true, late: true },
+  // 왕모기 — 피를 빤 붉은 줄무늬 · 붉은 눈
+  bigmosq:   { sprite: 'mosquito', tint: { D:'#1a1018', b:'#5a4a5e', l:'#e2505e', G:'#c9d6e6', K:'#ff5a3c' }, flip: true, late: true },
+  queen:     { sprite: 'queen',    tint: { D:'#1e120a', b:'#6a3a22', l:'#ecd8ac' }, flip: true, late: true },
+  /* 41단계 — 새 동네(계획/41-시안-새-동네.html 그대로). 흰 비둘기 · 왕비둘기는 비둘기, 외눈 까마귀는 까마귀 그림에 색만 바꾼다.
+     G 는 날개 · 접힌 깃(두더지 회색 자리를 빌린다), g 는 비둘기 목의 초록빛, Y 는 부리, K 는 눈, P 는 발. */
+  pigeon:      { sprite: 'pigeon',   tint: { D:'#2a2c36', b:'#8a8fa0', l:'#c4c8d4', G:'#6c7286', g:'#4f8a6e', Y:'#e09a40', K:'#c0392b', P:'#e08a8a' }, flip: true, late: true },
+  crow:        { sprite: 'crow',     tint: { D:'#101220', b:'#4c5170', l:'#7d86a8', G:'#3a3e58', Y:'#c8c8d0', K:'#ffd24a' }, flip: true, late: true },
+  whitepigeon: { sprite: 'pigeon',   tint: { D:'#5a5e6e', b:'#e8eaf0', l:'#ffffff', G:'#c8ccd8', g:'#b8d8c8', Y:'#f0b050', K:'#c0392b', P:'#f0a0a0' }, flip: true, late: true },
+  bigpigeon:   { sprite: 'pigeon',   tint: { D:'#22242e', b:'#6e7486', l:'#a8aebe', G:'#565c70', g:'#7a4f9a', Y:'#e08a30', K:'#ff5a3c', P:'#d07070' }, flip: true, late: true },
+  oneeyecrow:  { sprite: 'crow',     tint: { D:'#120c18', b:'#5a4a6a', l:'#8a7aa0', G:'#40344e', Y:'#d8d0c0', K:'#ff3a2a' }, flip: true, late: true },
+  crowking:    { sprite: 'crowking', tint: { D:'#101220', b:'#3e4466', l:'#6e78a0', G:'#2e3250', Y:'#d8d8e0', K:'#ff5a3c' }, flip: true, late: true },
+  /* 42단계 — 개 동네(계획/42-시안-개-동네.html). 누렁이 대장 · 사냥개 · 큰 개는 강아지, 왕불독은 불독 그림에 색만 바꾼다.
+     G 는 귀, P 는 혀. 큰 개는 시안보다 몸을 조금 밝혔다(#4a3020 → #6a4630) — 비 오는 골목 바닥보다 밝아야 한다. */
+  puppy:      { sprite: 'puppy',   tint: { D:'#2a1a10', b:'#c08a50', l:'#f0d8b0', G:'#7a4a28', K:'#120c08', P:'#f07a8a' }, flip: true, late: true },
+  bulldog:    { sprite: 'bulldog', tint: { D:'#2a2420', b:'#d8cfc0', l:'#fff6e8', G:'#8a6a50', K:'#120c08', P:'#f07a8a' }, flip: true, late: true },
+  golddog:    { sprite: 'puppy',   tint: { D:'#3a2608', b:'#d9a520', l:'#f3d27a', G:'#a06a10', K:'#120c08', P:'#f07a8a' }, flip: true, late: true },
+  bigbulldog: { sprite: 'bulldog', tint: { D:'#1a1410', b:'#7a6a5a', l:'#b8a898', G:'#4a3a2a', K:'#ff3a2a', P:'#f07a8a' }, flip: true, late: true },
+  hound:      { sprite: 'puppy',   tint: { D:'#141418', b:'#6a6e7a', l:'#a8acb8', G:'#3a3e48', K:'#ffd24a', P:'#f07a8a' }, flip: true, late: true },
+  bigdog:     { sprite: 'puppy',   tint: { D:'#120c08', b:'#6a4630', l:'#a07050', G:'#2a1a10', K:'#ff5a3c', P:'#f07a8a' }, flip: true, late: true }
 };
-var ENEMY_IDS = ['mouse','rat','fat','mole','slinger','brute','bomber','king1','king2','king3'];
+var ENEMY_IDS = ['mouse','rat','fat','mole','slinger','brute','bomber','king1','king2','king3',
+                 'roach','mosquito','egg','goldroach','bigroach','bigmosq','queen',   // 40단계 — 벌레 동네
+                 'pigeon','crow','whitepigeon','bigpigeon','oneeyecrow','crowking',   // 41단계 — 새 동네
+                 'puppy','bulldog','golddog','bigbulldog','hound','bigdog'];   // 42단계 — 개 동네
 
 /* PAL_MOB 에 tint 를 덮어쓴 새 팔레트를 만든다.
    원본을 그대로 돌려주면 호출한 쪽이 더럽힐 수 있으므로 늘 새로 만든다. */
@@ -6779,8 +7951,12 @@ root.CatArt = {
   GROUND_PALETTE_IDS_S3: GROUND_PALETTE_IDS_S3, GROUND_PALETTES_S3: GROUND_PALETTES_S3,
   GROUND_PALETTE_IDS_S4: GROUND_PALETTE_IDS_S4, GROUND_PALETTES_S4: GROUND_PALETTES_S4,
   GROUND_PALETTE_IDS_S5: GROUND_PALETTE_IDS_S5, GROUND_PALETTES_S5: GROUND_PALETTES_S5,
+  GROUND_PALETTE_IDS_S6: GROUND_PALETTE_IDS_S6, GROUND_PALETTES_S6: GROUND_PALETTES_S6,
+  GROUND_PALETTE_IDS_S7: GROUND_PALETTE_IDS_S7, GROUND_PALETTES_S7: GROUND_PALETTES_S7,
+  GROUND_PALETTE_IDS_S8: GROUND_PALETTE_IDS_S8, GROUND_PALETTES_S8: GROUND_PALETTES_S8,
   GROUND_SETS: GROUND_SETS,
-  DECOR_IDS: DECOR_IDS, DECOR: DECOR
+  DECOR_IDS: DECOR_IDS, DECOR: DECOR,
+  DECOR_TOWN_IDS: DECOR_TOWN_IDS, DECOR_TOWN: DECOR_TOWN
 };
 
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -6935,7 +8111,16 @@ var ACHIEVEMENTS = [
   { id: 'legend3', name: '왕의 차림', desc: '레전더리 세 벌을 입고 판을 깬다',
     test: function(c){ return !!c.cleared && c.slotCount > 0 && c.legendWorn >= c.slotCount; } },
   { id: 'treeall', name: '뿌리 깊은 나무', desc: '가지를 전부 끝까지 올린다',
-    test: function(c){ return c.treeDone === true; } }
+    test: function(c){ return c.treeDone === true; } },
+  /* 42단계 — 새 동네 셋(6~8). clear2~5 와 같은 방식(그 번호를 깼을 때만). towns3 은 셋을 다 깬 판(이번 판 포함 — townsCleared). */
+  { id: 'clear6', name: '벌레 잡는 고양이', desc: '스테이지 6을 깬다',
+    test: function(c){ return !!c.cleared && c.stage === 6; } },
+  { id: 'clear7', name: '하늘을 본 고양이', desc: '스테이지 7을 깬다',
+    test: function(c){ return !!c.cleared && c.stage === 7; } },
+  { id: 'clear8', name: '개도 무섭지 않아', desc: '스테이지 8을 깬다',
+    test: function(c){ return !!c.cleared && c.stage === 8; } },
+  { id: 'towns3', name: '동네 한 바퀴', desc: '스테이지 6 · 7 · 8을 모두 깬다',
+    test: function(c){ return !!c.cleared && c.townsCleared >= 3; } }
 ];
 
 // 무기별 마스터리 과제의 id. ACHIEVEMENTS 에 10개를 따로 안 적는 이유 —
@@ -7408,7 +8593,7 @@ var GROUND_FADE_SEC = 4;
    팔레트가 보스보다 적으면 마지막 팔레트를 계속 쓴다. 화면이 검게 비지 않게. */
 function groundPhase(elapsed){
   var n = GROUND_PATTERN.length;
-  var bosses = CONFIG.bosses;
+  var bosses = world.bossList || CONFIG.bosses;   // 40단계 — 지금 판의 보스 목록(시각은 쥐 보스와 같다)
   var idx = 0, startedAt = 0;
   // atMin 이 오름차순이라고 가정한다 — "마지막으로 일치한 보스"를 쓰지
   // "가장 늦게 일치한 보스"를 따로 찾지 않는다. 지금의 [5, 10, 15]에서는
@@ -7437,7 +8622,7 @@ function drawBackground(camX, camY){
   var pats = GROUND_PATTERN, decors = DECOR_BAKED;
   // 30단계: 스테이지 2~5 는 같은 무늬를 스테이지마다 색만 바꿔 구운 것(GROUND_BAKED[번호]).
   // 표에 없거나 굽기에 실패했으면 위와 같이 스테이지 1 바닥.
-  var gb = GROUND_BAKED[world.stage];
+  var gb = groundBakedFor(world.stage);
   if (gb && gb.pats.length === GROUND_PATTERN.length){
     pats = gb.pats; decors = gb.decors;
   }
@@ -7508,6 +8693,8 @@ var FUSE_DASH = [8, 6];
 var FUSE_COLOR = SHOT_COLOR;
 var FUSE_BLAST_COLOR = '#ff9a2e';
 var BOMBER_LIGHT = '#fff27a';   // 주황 몸 위에서 보이게 밝은 노랑(처음의 빨강은 주황 몸에 묻힌다)
+var TOWN_BANNER_SEC = 2;        // 40단계 — 판 시작의 동네 이름 알림(초)
+var LEAP_RING = '#ffbe78';      // 40단계 — 왕바퀴가 내려앉은 자리에서 퍼지는 고리(먼지 색)
 /* ── 도트 굽기 ──────────────────────────────────────────────────
    글자 격자를 오프스크린 캔버스로 시작할 때 한 번만 굽는다.
    매 프레임에 픽셀을 찍으면 적 400마리에서 감당이 안 되므로,
@@ -7635,10 +8822,40 @@ var DECOR_BAKED = [];
 /* 스테이지 2부터의 바닥(25단계 스테이지 2 · 28단계 스테이지 3 · 30단계 스테이지 3~5). 번호 → { pats, decors }.
    규칙은 위 두 칸과 똑같고 색만 다르다. 구운 것만 들어간다 — 없는 번호는 스테이지 1 바닥으로 그린다. */
 var GROUND_BAKED = {};
+/* 40단계: 스테이지 바닥을 꺼낸다. late 바닥(벌레 동네)은 처음 부를 때 한 번 굽는다 — 실패하면 null 을 적어 다시 안 굽는다
+   (그 스테이지는 스테이지 1 바닥으로 그린다 — 예전과 같은 규칙). 스테이지 1 굽기가 실패했으면 안 굽는다. */
+function groundBakedFor(sid){
+  var gb = GROUND_BAKED[sid];
+  if (gb !== undefined) return gb;
+  var gs = ART.GROUND_SETS && ART.GROUND_SETS[sid];
+  GROUND_BAKED[sid] = (gs && GROUND_PATTERN.length) ? bakeGroundSet(gs.ids, gs.palettes, gs.decorIds) : null;
+  return GROUND_BAKED[sid];
+}
+// 40단계: 판을 시작할 때 그 스테이지의 late 그림(바닥 · 그 스테이지에만 나오는 적)을 미리 굽는다 — 판 안의 첫 프레임이 끊기지 않게.
+function prepareStageArt(sid){
+  var st = CONFIG.stages[sid];
+  if (!st || !st.town) return;          // 스테이지 1~5는 시작할 때 이미 다 구웠다
+  groundBakedFor(sid);
+  // 41단계(검수 지적): 그 스테이지에 나오는 적만 — 스폰표 · 두목 · 보스, 그리고 그 보스가 낳는 적(laidBy)
+  var j, ids = st.spawnOrder || [];
+  for (j = 0; j < ids.length; j++) enemyBaked(ids[j]);
+  for (j = 0; st.elites && j < st.elites.length; j++) enemyBaked(st.elites[j].typeId);
+  for (j = 0; st.bosses && j < st.bosses.length; j++){
+    enemyBaked(st.bosses[j].typeId);
+    for (var k = 0; k < ART.ENEMY_IDS.length; k++){
+      var et = CONFIG.enemies[ART.ENEMY_IDS[k]];
+      if (et && et.laidBy === st.bosses[j].typeId) enemyBaked(ART.ENEMY_IDS[k]);
+    }
+  }
+}
 // 스테이지 2부터의 바닥은 스테이지 1 굽기가 성공한 다음에 같은 절차로 굽는다(아래 bakeGroundAll 끝).
-function bakeGroundSet(ids, palettes){
+function bakeGroundSet(ids, palettes, decorIds){
   if (!ids || !palettes) return null;
   var pats = [], decors = [];
+  /* 40단계: 장식 목록을 스테이지마다 다르게(GROUND_SETS[n].decorIds — 벌레 동네의 거미줄 · 마른 잎). 없으면 DECOR_IDS(1~5 그대로).
+     그 목록을 decors.ids 로 붙여 두면 drawDecor 가 같은 목록으로 고른다. 그림은 DECOR 다음 DECOR_TOWN 에서 찾는다. */
+  var dids = decorIds || ART.DECOR_IDS;
+  decors.ids = dids;
   for (var i = 0; i < ids.length; i++){
     var pal = palettes[ids[i]];
     if (!validGroundPalette(pal)) return null;
@@ -7646,10 +8863,11 @@ function bakeGroundSet(ids, palettes){
     if (!pat) return null;
     pats.push(pat);
     var set = {};
-    for (var d = 0; d < ART.DECOR_IDS.length; d++){
-      var did = ART.DECOR_IDS[d];
-      if (!validDecorRows(ART.DECOR[did])) return null;
-      set[did] = bakeFrame(ART.DECOR[did], pal, null);
+    for (var d = 0; d < dids.length; d++){
+      var did = dids[d];
+      var rows = ART.DECOR[did] || (ART.DECOR_TOWN && ART.DECOR_TOWN[did]);
+      if (!validDecorRows(rows)) return null;
+      set[did] = bakeFrame(rows, pal, null);
     }
     decors.push(set);
   }
@@ -7685,8 +8903,8 @@ function bakeGroundSet(ids, palettes){
   for (var si = 0; si < CONFIG.stageOrder.length; si++){
     var sid = CONFIG.stageOrder[si];
     var gs = ART.GROUND_SETS[sid];
-    if (!gs) continue;
-    var baked = bakeGroundSet(gs.ids, gs.palettes);
+    if (!gs || gs.late) continue;   // 40단계 — late 바닥은 처음 쓸 때(groundBakedFor) 굽는다
+    var baked = bakeGroundSet(gs.ids, gs.palettes, gs.decorIds);
     if (baked) GROUND_BAKED[sid] = baked;
   }
 })();
@@ -7703,7 +8921,7 @@ var DECOR_PX = 24;           // 화면 크기 (12칸 × 2px)
 function drawDecor(camX, camY, palIndex, decors){
   var baked = decors[palIndex];
   if (!baked) return;
-  var ids = ART.DECOR_IDS;
+  var ids = decors.ids || ART.DECOR_IDS;   // 40단계 — 스테이지마다의 장식 목록(스테이지 1의 DECOR_BAKED 는 ids 가 없다)
   var c0 = Math.floor(camX / DECOR_CELL) - 1;
   var r0 = Math.floor(camY / DECOR_CELL) - 1;
   var c1 = Math.floor((camX + viewW) / DECOR_CELL) + 1;
@@ -7724,16 +8942,27 @@ function drawDecor(camX, camY, palIndex, decors){
   }
 }
 var ENEMY_BAKED = {};
+function bakeEnemyArt(id){
+  var spec = ART.ENEMY_ART[id];
+  var frames = spec && ART.SPRITES[spec.sprite];
+  ENEMY_BAKED[id] = frames ? bakeSet(frames, ART.mobPalette(spec.tint)) : null;
+  return ENEMY_BAKED[id];
+}
 (function bakeEnemies(){
   for (var i = 0; i < ART.ENEMY_IDS.length; i++){
     var id = ART.ENEMY_IDS[i];
     var spec = ART.ENEMY_ART[id];
-    if (!spec) continue;
-    var frames = ART.SPRITES[spec.sprite];
-    if (!frames) continue;
-    ENEMY_BAKED[id] = bakeSet(frames, ART.mobPalette(spec.tint));
+    if (!spec || spec.late) continue;   // 40단계 — late 는 처음 쓸 때(enemyBaked) 굽는다
+    if (!ART.SPRITES[spec.sprite]) continue;
+    bakeEnemyArt(id);
   }
 })();
+/* 40단계: 적 그림을 꺼낸다. late 그림(벌레 동네)은 처음 부를 때 한 번 굽는다(그림이 없으면 null 을 적어 두어 다시 안 굽는다).
+   판 안의 첫 프레임에 굽지 않게 새판준비가 그 스테이지의 적을 미리 부른다(prepareStageArt). */
+function enemyBaked(id){
+  var b = ENEMY_BAKED[id];
+  return b !== undefined ? b : bakeEnemyArt(id);
+}
 
 /* 고양이. 플레이어와 고양이 친구가 같은 그림에 팔레트만 다르다.
    feral(들고양이)은 고양이 친구의 진화형이다 — 그림은 그대로고 색만 사납다. */
@@ -7916,6 +9145,15 @@ var ENEMY_ICON = {};
     try { ENEMY_ICON[id] = set.frames[0].toDataURL(); } catch (e) {}
   }
 })();
+// 40단계: 도감이 부른다 — late 그림은 시작할 때 아이콘이 없으므로 처음 볼 때 굽는다(도감은 판 밖이다).
+function enemyIcon(id){
+  if (ENEMY_ICON[id] === undefined){
+    var set = enemyBaked(id);
+    ENEMY_ICON[id] = null;
+    if (set && set.frames && set.frames.length){ try { ENEMY_ICON[id] = set.frames[0].toDataURL(); } catch (e) {} }
+  }
+  return ENEMY_ICON[id] || undefined;
+}
 
 /* 무기 아이콘 한 칸(HTML). 그림이 있으면 도트, 없으면 **이모지로 떨어진다**.
    패시브·고양이 캔·적에는 그림이 없어서 그쪽은 이 함수를 안 거치고 이모지 그대로다.
@@ -8523,7 +9761,7 @@ function renderView(camX, camY){
     var sx = e.x - camX, sy = e.y - camY;
     if (sx < -CULL || sy < -CULL || sx > viewW + CULL || sy > viewH + CULL) continue;
     var etype = CONFIG.enemies[e.typeId];
-    var baked = ENEMY_BAKED[e.typeId];
+    var baked = enemyBaked(e.typeId);   // 40단계 — late 그림도 같은 길(보통은 새판준비가 미리 구워 둔다)
     /* 🍒 조준 중인 새총쥐(25단계) — 굳혀 둔 방향으로 빨간 점선을 뻗는다. 조준이 진행될수록 진해진다.
        쥐 그림보다 먼저 그려 줄이 쥐 몸 밑으로 들어가게 한다. 길이는 resumeDist(그 쥐가 다시
        따라오기 시작하는 거리)라 고양이 자리 너머까지 닿는다. 동시에 최대 2마리라 상태를 바꿔도 싸다. */
@@ -8543,9 +9781,136 @@ function renderView(camX, camY){
       ctx.lineWidth = 1;
       ctx.globalAlpha = 1;
     }
+    /* 👑 40단계 — 보스 공격의 예고. 그림보다 먼저 그려 몸 밑으로 들어가게 한다(새총쥐 줄과 같은 이유).
+       왕바퀴: 겨눈 자리에 그림자 원 — 예고가 흐를수록 진해지고 안쪽이 빨갛게 찬다. 날아가는 동안 몸을 lift 만큼 띄운다.
+       왕모기: 새총쥐와 같은 빨간 점선 조준선. 내려앉은 뒤에는 퍼지는 고리(atkShow). 쥐 보스는 atk 가 null 이라 안 지난다. */
+    var lift = 0, warnBlink = false, wob = 0;
+    if (e.atk !== null){
+      var ak = e.atkCfg !== null ? e.atkCfg : e.atk;   // 42단계 — 번갈아 하는 보스는 지금 하는 공격의 설정
+      if (e.atkState === 1 && ak.kind === 'leap'){
+        var lp = e.atkT / ak.warnSec;
+        if (lp > 1) lp = 1;
+        var lx = e.atkX - camX, ly = e.atkY - camY;
+        ctx.globalAlpha = 0.15 + 0.45 * lp;
+        ctx.fillStyle = '#000000';
+        ctx.beginPath(); ctx.arc(lx, ly, ak.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = SHOT_COLOR;
+        ctx.beginPath(); ctx.arc(lx, ly, ak.radius * lp, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.35 + 0.6 * lp;
+        ctx.strokeStyle = SHOT_COLOR;
+        ctx.lineWidth = 2 + 2 * lp;
+        ctx.beginPath(); ctx.arc(lx, ly, ak.radius, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 1;
+        lift = Math.sin(lp * Math.PI) * 70;
+      } else if (e.atkState === 1 && ak.kind === 'rush' && e.atkT < ak.warnSec){
+        // 42단계 — 큰 돌진: 달려갈 길을 굵은 빨간 줄로(굳힌 방향 · dist 만큼 · 폭 = 맞는 폭)
+        var rp = e.atkT / ak.warnSec;
+        ctx.globalAlpha = 0.2 + 0.4 * rp;
+        ctx.strokeStyle = SHOT_COLOR;
+        // 맞는 폭(core: 몸 중심에서 width/2 + 고양이 반지름)과 같은 굵기로 — 예고가 끝날 때 꼭 맞는다(검수 지적)
+        ctx.lineWidth = (ak.width + 2 * CONFIG.player.radius) * (0.6 + 0.4 * rp);
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + e.atkX * ak.dist, sy + e.atkY * ak.dist); ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 1;
+        warnBlink = true;
+      } else if (e.atkState === 1 && ak.kind === 'bark' && e.atkT < ak.warnSec){
+        // 42단계 — 짖기: 큰 개 둘레로 퍼지는 고리(다 퍼지면 짖는다) + 닿는 끝을 흐린 원으로
+        var bp = e.atkT / ak.warnSec;
+        ctx.strokeStyle = SHOT_COLOR;
+        ctx.globalAlpha = 0.25;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sx, sy, ak.radius, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 0.4 + 0.6 * bp;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(sx, sy, ak.radius * bp, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 1;
+        warnBlink = true;
+      } else if (e.atkState === 1 && ak.kind === 'fan' && e.atkT < ak.aimSec){
+        // 41단계 — 까마귀 왕의 깃털 부채: 조준선 count 줄(가운데가 굳힌 방향, spreadDeg 간격)
+        var fp = e.atkT / ak.aimSec, fbase = Math.atan2(e.atkY, e.atkX), fhalf = (ak.count - 1) / 2;
+        ctx.globalAlpha = 0.3 + 0.6 * fp;
+        ctx.strokeStyle = SHOT_COLOR;
+        ctx.lineWidth = 2 + fp * 2;
+        ctx.setLineDash(AIM_DASH);
+        ctx.beginPath();
+        for (var fl = 0; fl < ak.count; fl++){
+          var fa2 = fbase + (fl - fhalf) * ak.spreadDeg * Math.PI / 180;
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + Math.cos(fa2) * ak.aimLen, sy + Math.sin(fa2) * ak.aimLen);
+        }
+        ctx.stroke();
+        ctx.setLineDash(NO_DASH);
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 1;
+        warnBlink = true;
+      } else if (e.atkState === 1 && ak.kind === 'volley' && e.atkT < ak.aimSec){
+        var vp = e.atkT / ak.aimSec;
+        ctx.globalAlpha = 0.3 + 0.6 * vp;
+        ctx.strokeStyle = SHOT_COLOR;
+        ctx.lineWidth = 2 + vp * 2;
+        ctx.setLineDash(AIM_DASH);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + e.atkX * ak.aimLen, sy + e.atkY * ak.aimLen);
+        ctx.stroke();
+        ctx.setLineDash(NO_DASH);
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 1;
+        warnBlink = true;
+      }
+      if (e.atkShow > 0 && ak.kind === 'bark'){
+        // 42단계 — 짖은 순간의 고리(바깥으로 퍼지며 흐려진다)
+        ctx.globalAlpha = e.atkShow / ak.showSec;
+        ctx.strokeStyle = LEAP_RING;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(sx, sy, ak.radius + (ak.showSec - e.atkShow) * 160, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 1;
+      }
+      if (e.atkShow > 0 && ak.kind === 'leap'){
+        ctx.globalAlpha = e.atkShow / ak.showSec;
+        ctx.strokeStyle = LEAP_RING;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(sx, sy, ak.radius + (ak.showSec - e.atkShow) * 120, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 1;
+      }
+    }
+    if (e.mvKind === 2 && e.mvState === 2) warnBlink = true;   // 🦟 모기의 찌르기 예고 — 멈춰서 흰 판과 깜빡인다
+    if (e.mvKind === 5 && e.mvState === 1){
+      // 🐕 42단계 — 몸을 낮춘 개: 돌진할 줄(굳힌 방향 · dist) + 흰 판과 깜빡인다
+      warnBlink = true;
+      var cp = e.mvT / e.mv.warnSec;
+      ctx.globalAlpha = 0.3 + 0.5 * (cp > 1 ? 1 : cp);
+      ctx.strokeStyle = SHOT_COLOR;
+      ctx.lineWidth = 3;
+      ctx.setLineDash(AIM_DASH);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + e.mvDx * e.mv.dist, sy + e.mvDy * e.mv.dist); ctx.stroke();
+      ctx.setLineDash(NO_DASH);
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 1;
+    }
+    if (e.mvKind === 4 && (e.mvState === 2 || e.mvState === 3)){
+      // 🐦‍⬛ 41단계 — 까마귀가 내려앉을 자리(굳힌 자리)에 작은 과녁. 예고(2) 동안은 흰 판과 깜빡인다.
+      if (e.mvState === 2) warnBlink = true;
+      var mkx = e.mvDx - camX, mky = e.mvDy - camY;
+      ctx.globalAlpha = 0.8;
+      ctx.strokeStyle = SHOT_COLOR;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(mkx, mky, 14, 0, Math.PI * 2);
+      ctx.moveTo(mkx - 6, mky); ctx.lineTo(mkx + 6, mky); ctx.moveTo(mkx, mky - 6); ctx.lineTo(mkx, mky + 6);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 1;
+    }
+    // 🥚 깨기 직전의 알은 덜덜 떤다(게임 시계로만)
+    if (etype.egg && e.hatchT > 0 && e.hatchT < etype.egg.wobbleSec) wob = Math.sin(world.elapsed * 60) * 1.5;
     if (baked){
       // 조준 중에는 흰 판과 번갈아 깜빡인다(게임 시계로만 — 그리는 코드는 난수를 안 뽑는다).
-      var set = (e.hitFlash > 0 || (aiming && Math.floor(world.elapsed * 12) % 2 === 0))
+      var set = (e.hitFlash > 0 || ((aiming || warnBlink) && Math.floor(world.elapsed * 12) % 2 === 0))
               ? baked.flash : baked.frames;
       var fi = 0;
       if (set.length > 1){
@@ -8569,16 +9934,27 @@ function renderView(camX, camY){
         var fdx1 = e.x - coopCats[1].player.x, fdy1 = e.y - coopCats[1].player.y;
         if (fdx1 * fdx1 + fdy1 * fdy1 < fdx0 * fdx0 + fdy0 * fdy0) faceX = coopCats[1].player.x;
       }
-      if (spec.flip && e.x > faceX){
+      if (lift > 0){
+        // 40단계 — 날아오른 왕바퀴: 제자리에 그림자를 남기고 몸은 위로(멀리 갈수록 살짝 크게)
+        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = '#000000';
+        ctx.beginPath(); ctx.ellipse(sx, sy + dh * 0.3, dw * 0.35, dh * 0.15, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+        var ls = 1 + lift / 300;
+        dw *= ls; dh *= ls;
+      }
+      var dx0 = sx + wob, dy0 = sy - lift;
+      // 41단계: 비둘기는 날아가는 쪽(mvDx)을 본다 — 고양이를 지나친 뒤 꼬리부터 날지 않게(검수 지적)
+      if (spec.flip && ((e.mvKind === 3 || (e.mvKind === 5 && (e.mvState === 1 || e.mvState === 2))) ? e.mvDx < 0 : e.x > faceX)){
         // 고양이보다 오른쪽에 있으면 뒤집어서 고양이 쪽을 보게 한다.
         // "쫓아온다" 는 느낌은 이것 하나로 생긴다.
         ctx.save();
-        ctx.translate(sx, sy);
+        ctx.translate(dx0, dy0);
         ctx.scale(-1, 1);
         ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
         ctx.restore();
       } else {
-        ctx.drawImage(img, sx - dw / 2, sy - dh / 2, dw, dh);
+        ctx.drawImage(img, dx0 - dw / 2, dy0 - dh / 2, dw, dh);
       }
       /* 💣 폭탄쥐가 등에 진 폭탄(29단계) — 흰 테두리의 까만 공 + 깜빡이는 노란 불꽃.
          처음엔 3px 불 한 점이었는데 사용자가 "구분이 안 된다"고 했다. 색만으로는 쥐떼 속에서 안 읽혀
@@ -8831,7 +10207,8 @@ function drawHud(){
   // 28단계: 스테이지 3 판은 S3. 30단계: 번호를 그대로 붙인다(S4 · S5).
   ctx.fillText((world.stage >= 2 ? 'S' + world.stage + ' ' : '') +
                'Lv.' + world.level + '   ' + mm + ':' + (ss < 10 ? '0' : '') + ss +
-               '   ' + TF('잡은 쥐 {n}', { n: world.kills }) +
+               // 40단계: 벌레 동네에서는 "잡은 벌레", 41단계: 새 동네에서는 "잡은 새"(1~5는 예전 그대로 "잡은 쥐")
+               '   ' + TF(world.stage === 6 ? '잡은 벌레 {n}' : world.stage === 7 ? '잡은 새 {n}' : world.stage === 8 ? '잡은 개 {n}' : '잡은 쥐 {n}', { n: world.kills }) +
                '   \u{1FA99} ' + Math.floor(world.coins), pad, pad + 44);
   // 보스 체력바 (보스가 있을 때만)
   // 글자 줄(baseline pad+44, 16px 가운데 정렬 → 아래끝 pad+52) 아래에 둔다.
@@ -8850,6 +10227,21 @@ function drawHud(){
     ctx.fillStyle = '#ffe28a';
     ctx.fillText(T('\u{1F4AB} 아홉 목숨! 다시 일어났습니다'), viewW / 2, viewH * 0.28);
     ctx.textAlign = 'left';
+  }
+  /* 40단계 — 동네가 있는 스테이지(6~)는 판을 시작하고 TOWN_BANNER_SEC 동안 위쪽 가운데에 동네 이름을 띄운다
+     (끝 0.5초에 흐려진다). 스테이지 1~5는 town 이 없어 아무것도 안 뜬다 — 1인 판 화면 지문 그대로. */
+  var tst = CONFIG.stages[world.stage];
+  if (tst && tst.town && world.elapsed < TOWN_BANNER_SEC){
+    var tba = (TOWN_BANNER_SEC - world.elapsed) / 0.5;
+    ctx.globalAlpha = tba < 1 ? tba : 1;
+    ctx.fillStyle = 'rgba(10,14,8,0.7)';
+    ctx.fillRect(viewW / 2 - 110, viewH * 0.18 - 28, 220, 40);
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 20px system-ui, sans-serif';
+    ctx.fillStyle = '#ffd24a';
+    ctx.fillText((tst.townEmoji ? tst.townEmoji + ' ' : '') + tst.town, viewW / 2, viewH * 0.18);
+    ctx.textAlign = 'left';
+    ctx.globalAlpha = 1;
   }
   /* 보유 무기 아이콘 (좌하단). 그림이 있으면 도트, 없으면 이모지로 떨어진다.
      ⚠️ 이모지는 **글자 밑선** 기준이고 그림은 **네모** 기준이라 같은 y 를 주면
@@ -9196,9 +10588,281 @@ var Sound = (function(){
     if (c && c.state === 'suspended') c.resume();
     document.removeEventListener('pointerdown', unlock);
     document.removeEventListener('keydown', unlock);
+    if (c){ startLoading(); decodeAll(); syncMusic(); }   // 43단계: 받아 둔 곡을 이제 풀고 지금 화면의 곡을 튼다
   }
   document.addEventListener('pointerdown', unlock, { once: true });
   document.addEventListener('keydown', unlock, { once: true });
+
+  /* ── 43단계: 음악(계획/43-음악-명세.md) ──────────────────────────────────
+     music/ 의 mp3 를 게임이 뜬 **뒤에** 하나씩 받는다(시작 화면 곡 → 무기 곡 열 · 플레이 곡은 판의 곡이 정해졌을 때 그 곡만). 없거나 · 끊기거나 ·
+     못 푸는 파일은 조용히 건너뛴다(다시 받으러 가지 않는다) — 게임은 그대로 돈다.
+     반복 곡은 Web Audio 버퍼 반복(loop) — <audio loop> 는 mp3 앞뒤 빈 틈 때문에 이음매에서 뚝 끊긴다.
+     노드: 반복 곡 → 곡마다의 게인(겹쳐 넘기기) → 덕(무기 곡이 나는 동안 30%) → 음악 버스 → 스피커.
+           무기 곡 → 제 게인 → 음악 버스(덕을 안 지난다).
+     어떤 곡을 낼지는 셸의 음악맞추기() 가 매 프레임 music(이름, 멈춤) 으로 알린다 — 같은 값이면 바로 돌아간다(할당 없음).
+     음소거(catSurvivor.muted)가 음악도 끈다. 다른 탭이면 AudioContext 를 통째로 멈췄다가 돌아오면 잇는다. */
+  // 배포본은 tools/build-dist.js 가 music/ 에 실제로 있는 이름만 적어 넣는다(없는 파일을 묻지 않게 — 404 가 안 난다).
+  // 크레이지게임즈 빌드는 [] (음악을 안 넣는다). null 이면 원본(개발용) — music/ 폴더 목록을 읽어 정한다(startLoading).
+  var MUSIC_FILES = ["play-1-a","play-1-b","play-3-a","play-3-b","play-6-a","play-6-b","play-7-a","play-8-a","title","weapon-bone","weapon-catnip","weapon-claw","weapon-friend","weapon-laser","weapon-milk","weapon-tail","weapon-tornado","weapon-yarn","weapon-zap"];
+  var MUSIC_WEAPONS = ['claw', 'yarn', 'bone', 'laser', 'catnip', 'milk', 'tail', 'tornado', 'zap', 'friend'];
+  /* 플레이 곡(명세 "덧붙임" — 스테이지 묶음): 파일 이름 play-<S>-<x> (S = 그 곡을 쓰기 시작하는 스테이지 1~9, x = 묶음 안의 곡 a~f).
+     스테이지 N 의 판은 N 이하에서 가장 큰 S 의 묶음을 쓴다(N 이하가 없으면 가장 작은 S). 묶음 표는 코드에 없다 — 파일 이름이 정한다.
+     한 판에서는 고른 곡 하나만 버퍼 반복한다(판 안에서 안 바뀐다). 묶음에 곡이 여럿이면 판마다 번갈아(a → b → a …, 묶음마다 따로 센다 —
+     이번 접속에서만 세고 저장하지 않는다 · 판의 난수와 무관). 옛 이름 play = play-1-a, play-N = play-N-a(같은 자리에 새 이름이 있으면 새 이름).
+     받은 원본(ArrayBuffer)은 들고 있고, 풀어 둔 플레이 곡(AudioBuffer)은 하나(지금 판의 곡)만 — 곡이 바뀌면 놓고 새로 푼다. */
+  var PLAY_RE = /^play(?:-([1-9])(?:-([a-f]))?)?$/;
+  var LOOP_VOL = 0.2;      // 반복 곡 크기 — 효과음(0.05~0.3)보다 작게 깐다. 수노 곡은 꽉 찬 크기로 오므로 이 정도로 충분히 들린다
+  var WEAPON_VOL = 0.3;    // 무기 곡 크기 — 플레이 곡보다 앞에 나오게
+  var DUCK = 0.3;          // 무기 곡이 나는 동안 플레이 곡을 이만큼으로
+  var DUCK_SEC = 0.25;     // 줄이고 되돌리는 데 걸리는 시간(초)
+  var XFADE = 0.5;         // 곡이 바뀔 때 겹쳐 넘기는 시간(초)
+  var STOP_FADE = 0.12;    // 일시정지 · 음소거로 멈출 때 — 뚝 끊기는 소리가 안 나게 아주 짧게 줄인다
+  var loadOrder = null;    // 받을 이름 줄(처음 받기 시작할 때 만든다)
+  var loadAt = 0;
+  var raw = {};            // 받았지만 아직 못 푼 것(이름 → ArrayBuffer) — AudioContext 는 첫 입력 뒤에야 생긴다
+  var bufs = {};           // 다 푼 것(이름 → AudioBuffer)
+  var playRaw = {};        // 받은 플레이 곡 원본(이름 → ArrayBuffer) — 버리지 않는다(그 곡 차례가 다시 오면 또 푼다)
+  var playBusy = {};       // 지금 푸는 중인 플레이 곡
+  var playGet = {};        // 지금 받는 중인 플레이 곡
+  var playAll = [];        // 있는 플레이 곡(같은 자리의 옛 이름은 뺐다) — S 순 · x 순. 받는 것은 판의 곡이 정해졌을 때
+  var playSlot = {};       // 플레이 곡 이름 → S * 10 + x 순번(a = 0)
+  var plays = [];          // playAll 중 아직 실패하지 않은 것 — 곡 고르기는 이 목록으로 한다
+  var playBad = {};        // 못 받았거나 못 푼 플레이 곡 — 목록에서 뺀다(다시 묻지 않는다)
+  var playTurn = {};       // 묶음(S) → 이번 접속에서 그 묶음으로 끝낸 판 수(판마다 번갈아)
+  var playGroup = 0;       // 지금(판 밖이면 다음) 판의 묶음 S
+  var musicStage = 1;      // 지금(판 밖이면 마지막) 판의 스테이지 — 셸이 music('play', 멈춤, 스테이지) 로 알린다
+  var playName = '';       // 지금 판의 곡(stageTrack() 이 정한다)
+  var runTrack = '';       // 이번 판에서 이미 튼 곡 — 판 안에서는 안 바꾼다
+  var musicWant = '', musicHold = false;   // 지금 나야 하는 반복 곡 · 멈춰 둘까
+  var loopNow = null;      // 지금 나는 반복 곡 { name('title'|'play'), track(곡 파일 이름), src, gain, at(시작한 시각), off(시작 자리) }
+  var loopOff = { title: 0, play: 0 };   // 다음에 틀 자리(초) — 일시정지 · 음소거로 멈춘 곡만 그 자리를 남긴다(play 는 offTrack 곡의 자리)
+  var offTrack = '';       // loopOff.play 가 어느 곡의 자리인가
+  var bus = null, duck = null;
+  var stinger = null;      // 지금 나는 무기 곡 { name, src, gain }
+
+  function startLoading(){
+    if (loadOrder) return;
+    loadOrder = [];
+    // 파일로 연 게임(file://)은 fetch 가 막혀 콘솔에 오류를 남긴다 — 그때는 아예 안 받는다
+    if (!window.fetch || (window.location && window.location.protocol === 'file:')) return;
+    if (MUSIC_FILES){ loadFrom(MUSIC_FILES); return; }
+    /* 원본(개발용 — 배포 빌드를 안 거친 index.html): 목록이 적혀 있지 않다. 없는 곡을 하나하나 물으면 콘솔에 404 가
+       줄줄이 남으므로, 개발 서버(python -m http.server)가 보여 주는 music/ 폴더 목록에서 있는 이름만 골라 받는다.
+       목록을 못 읽으면(폴더 없음 · 목록을 안 보여 주는 서버) 아무것도 안 받는다. */
+    var p;
+    try { p = window.fetch('music/', { cache: 'no-cache' }); } catch (e) { return; }
+    p.then(function(r){ return r && r.ok ? r.text() : ''; })
+     .then(function(html){
+       var have = [], re = /href="([a-z0-9-]+)\.mp3"/g, m;
+       while ((m = re.exec(String(html || '')))) have.push(m[1]);
+       loadFrom(have);
+     }, function(){});
+  }
+  // 받을 줄을 정한다 — 시작 화면 곡 → 무기 곡 열 순서에서 have 에 있는 것만. 플레이 곡(곡마다 3MB 쯤)은 미리 받지 않는다 —
+  // 목록(playAll)만 만들어 두고, 판이 시작돼 그 판의 곡이 정해지면 그 곡 하나만 받는다(playFetch).
+  function loadFrom(have){
+    var best = {}, rank = {}, keys = [], i, m, k, r;
+    for (i = 0; i < have.length; i++){
+      m = PLAY_RE.exec(have[i]);
+      if (!m) continue;
+      k = (m[1] ? +m[1] : 1) * 10 + (m[2] ? m[2].charCodeAt(0) - 97 : 0);
+      r = m[2] ? 2 : m[1] ? 1 : 0;   // 같은 자리면 새 이름(play-S-x) > play-N > play
+      if (best[k] === undefined) keys.push(k);
+      if (best[k] === undefined || r > rank[k]){ best[k] = have[i]; rank[k] = r; }
+    }
+    keys.sort(function(a, b){ return a - b; });
+    if (have.indexOf('title') >= 0) loadOrder.push('title');
+    for (i = 0; i < keys.length; i++){ playAll.push(best[keys[i]]); playSlot[best[keys[i]]] = keys[i]; }
+    for (i = 0; i < MUSIC_WEAPONS.length; i++) if (have.indexOf('weapon-' + MUSIC_WEAPONS[i]) >= 0) loadOrder.push('weapon-' + MUSIC_WEAPONS[i]);
+    playList();
+    syncMusic();   // 목록보다 판이 먼저 시작됐으면 이제 그 판의 곡을 받는다
+    loadNext();
+  }
+  function loadNext(){
+    if (loadAt >= loadOrder.length) return;
+    var name = loadOrder[loadAt++];
+    var p;
+    // no-cache: 받아 둔 사본을 쓰기 전에 서버에 바뀌었는지 묻는다(바뀌지 않았으면 304 — 다시 안 받는다).
+    // 주인이 곡 파일만 갈아 끼웠을 때 옛 곡이 브라우저에 남아 나지 않게.
+    try { p = window.fetch('music/' + name + '.mp3', { cache: 'no-cache' }); } catch (e) { loadNext(); return; }
+    p.then(function(r){ return r && r.ok ? r.arrayBuffer() : null; })
+     .then(function(ab){ if (ab){ raw[name] = ab; decodeOne(name); } }, function(){})
+     .then(loadNext, loadNext);
+  }
+  // 플레이 곡 하나를 받는다(판의 곡이 정해졌을 때만). 이미 받았거나 받는 중이면 안 한다. 늦게 와도 지금 판의 곡일 때만 푼다(playPrep).
+  function playFetch(name){
+    if (playRaw[name] || playGet[name] || playBad[name]) return;
+    playGet[name] = true;
+    var p;
+    try { p = window.fetch('music/' + name + '.mp3', { cache: 'no-cache' }); } catch (e) { playGet[name] = false; playFail(name); return; }
+    p.then(function(r){ return r && r.ok ? r.arrayBuffer() : null; })
+     .then(function(ab){
+       playGet[name] = false;
+       if (!ab){ playFail(name); return; }
+       playRaw[name] = ab;
+       syncMusic();
+     }, function(){ playGet[name] = false; playFail(name); });
+  }
+  function playList(){
+    plays.length = 0;
+    for (var i = 0; i < playAll.length; i++) if (!playBad[playAll[i]]) plays.push(playAll[i]);
+  }
+  // 못 받았거나 못 푸는 플레이 곡 — 목록에서 빼고(다시 안 묻는다) 곡 고르기를 다시 한다
+  function playFail(name){
+    playBad[name] = true;
+    playRaw[name] = null;
+    playList();
+    syncMusic();
+  }
+  // 지금 판의 곡. 판 안에서 이미 튼 곡이 있으면 그대로. 아니면 묶음(musicStage 이하에서 가장 큰 S · 없으면 가장 작은 S)에서
+  // 이번 차례 곡(판마다 번갈아). 아직 안 받아졌으면 받아지는 대로 난다. 못 받거나 못 푸는 곡은 목록에서 빠지므로 같은 묶음의 다른 곡이 된다.
+  function stageTrack(){
+    if (musicWant === 'play' && runTrack && !playBad[runTrack]) return (playName = runTrack);
+    var n = plays.length, i, s, first = -1, cnt = 0, pick;
+    playName = '';
+    if (!n) return '';
+    var g = Math.floor(playSlot[plays[0]] / 10);
+    for (i = 0; i < n; i++){ s = Math.floor(playSlot[plays[i]] / 10); if (s <= musicStage) g = s; }   // plays 는 S 순이다
+    for (i = 0; i < n; i++) if (Math.floor(playSlot[plays[i]] / 10) === g){ if (first < 0) first = i; cnt++; }
+    pick = plays[first + (playTurn[g] || 0) % cnt];
+    playGroup = g;
+    return (playName = pick);
+  }
+  // 풀어 둔 플레이 곡은 지금 판의 곡 하나만 — 다른 곡은 놓고(소리 나는 소스는 제 버퍼를 따로 쥐고 있다), 그 곡을 푼다
+  function playPrep(){
+    if (!ctx) return;
+    var keep = stageTrack();
+    for (var i = 0; i < playAll.length; i++){
+      var n = playAll[i];
+      if (bufs[n] && n !== keep) bufs[n] = null;
+    }
+    if (keep && musicWant === 'play') playFetch(keep);   // 판이 시작됐을 때만 받는다(시작 화면에서는 받아 둔 원본만 미리 푼다)
+    if (keep) playDecode(keep);
+  }
+  function playDecode(name){
+    var c = ctx, ab = playRaw[name];
+    if (bufs[name] || playBusy[name] || !ab || !c.decodeAudioData) return;
+    playBusy[name] = true;
+    function ok(b){
+      if (!playBusy[name]) return;
+      playBusy[name] = false;
+      if (b && name === stageTrack()) bufs[name] = b;   // 푸는 사이에 다른 스테이지로 갔으면 버린다
+      syncMusic();
+    }
+    function bad(){
+      if (!playBusy[name]) return;   // 오류가 두 길(콜백 · 약속)로 와도 한 번만
+      playBusy[name] = false;
+      playFail(name);
+    }
+    try {
+      // 푸는 쪽이 넘긴 버퍼를 떼어 가므로(detach) 복사본을 넘긴다 — 원본은 그 스테이지를 다시 할 때 또 푼다
+      var p = c.decodeAudioData(ab.slice(0), ok, bad);
+      if (p && p.then) p.then(null, bad);   // 약속 쪽 오류도 삼킨다(콘솔에 안 남게)
+    } catch (e) { bad(); }
+  }
+  function decodeOne(name){
+    var c = ctx, ab = raw[name];
+    if (!c || !ab || !c.decodeAudioData) return;
+    raw[name] = null;   // 한 번만 푼다(실패해도 다시 안 푼다) · 풀고 나면 원본은 버린다
+    function ok(b){ if (b){ bufs[name] = b; syncMusic(); } }
+    try {
+      var p = c.decodeAudioData(ab, ok, function(){});
+      if (p && p.then) p.then(null, function(){});   // 못 푸는 파일 — 약속 쪽 오류도 삼킨다(콘솔에 안 남게)
+    } catch (e) {}
+  }
+  function decodeAll(){
+    if (!loadOrder) return;
+    for (var i = 0; i < loadOrder.length; i++) if (raw[loadOrder[i]]) decodeOne(loadOrder[i]);
+  }
+  function musicNodes(c){
+    if (bus) return;
+    bus = c.createGain();
+    bus.connect(c.destination);
+    duck = c.createGain();
+    duck.connect(bus);
+  }
+  // 반복 곡을 멈춘다. keep 이면 지금 자리를 남긴다(일시정지 · 음소거) — 아니면 다음에 처음부터(화면이 바뀜).
+  function stopLoop(fade, keep){
+    var l = loopNow, c = ctx;
+    if (!l) return;
+    loopNow = null;
+    var t = c.currentTime;
+    var d = l.src.buffer.duration;
+    loopOff[l.name] = keep && d > 0 ? (l.off + (t - l.at)) % d : 0;
+    if (l.name === 'play') offTrack = l.track;
+    try {
+      l.gain.gain.cancelScheduledValues(t);
+      l.gain.gain.setValueAtTime(l.gain.gain.value, t);
+      l.gain.gain.linearRampToValueAtTime(0, t + fade);
+      l.src.stop(t + fade);
+    } catch (e) {}
+  }
+  function startLoop(name){
+    var c = ctx, track = name === 'play' ? playName : name, b = bufs[track];
+    if (name === 'play') runTrack = track;   // 이 판의 곡으로 굳힌다
+    musicNodes(c);
+    var t = c.currentTime;
+    // 남겨 둔 자리는 그 곡의 것일 때만 쓴다
+    var off = (name === 'play' && offTrack !== track ? 0 : (loopOff[name] || 0)) % b.duration;
+    var src = c.createBufferSource();
+    var g = c.createGain();
+    src.buffer = b;
+    src.loop = true;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(LOOP_VOL, t + XFADE);
+    src.connect(g);
+    g.connect(duck);
+    src.start(t, off);
+    loopNow = { name: name, track: track, src: src, gain: g, at: t, off: off };
+  }
+  function unduck(){
+    if (!duck) return;
+    var t = ctx.currentTime;
+    duck.gain.cancelScheduledValues(t);
+    duck.gain.setValueAtTime(1, t);
+  }
+  function stopStinger(){
+    var s = stinger;
+    if (!s) return;
+    stinger = null;
+    var t = ctx.currentTime;
+    try {
+      s.gain.gain.cancelScheduledValues(t);
+      s.gain.gain.setValueAtTime(s.gain.gain.value, t);
+      s.gain.gain.linearRampToValueAtTime(0, t + STOP_FADE);
+      s.src.stop(t + STOP_FADE);
+    } catch (e) {}
+    unduck();
+  }
+  // 지금 나야 하는 곡과 실제로 나는 곡을 맞춘다. 사건(화면 바뀜 · 곡을 다 풂 · 음소거)이 있을 때만 일한다.
+  function syncMusic(){
+    var c = ctx;
+    if (!c) return;
+    playPrep();   // 지금 스테이지의 곡을 고르고 그 곡 하나만 풀어 둔다
+    if (muted || musicHold || musicWant !== 'play') stopStinger();   // 무기 곡은 판이 돌 때만
+    var track = musicWant === 'play' ? playName : musicWant;
+    var target = (muted || musicHold || !track || !bufs[track]) ? '' : musicWant;
+    var cur = loopNow ? loopNow.name : '';
+    // 판 안에서 고른 곡이 바뀌었다(그 곡을 못 받았거나 못 풀어 대신할 곡이 바뀜) — 새 곡을 처음부터
+    if (target === 'play' && cur === 'play' && loopNow.track !== track){ stopLoop(XFADE, false); cur = ''; }
+    if (target === cur) return;
+    var keep = muted || musicHold;
+    stopLoop(target ? XFADE : STOP_FADE, keep);
+    if (target){
+      if (c.state === 'suspended' && (!document.visibilityState || document.visibilityState === 'visible')) c.resume();
+      startLoop(target);
+    }
+  }
+  // 다른 탭(또는 폰 홈 화면)으로 가면 소리 전체를 멈췄다가 돌아오면 잇는다. 첫 입력 전(ctx 없음)에는 할 일이 없다.
+  document.addEventListener('visibilitychange', function(){
+    if (!ctx) return;
+    try {
+      if (document.visibilityState === 'hidden'){ if (ctx.state === 'running') ctx.suspend(); }
+      else if (ctx.state !== 'running') ctx.resume();
+    } catch (e) {}
+  });
+  // 받기는 게임이 뜬 뒤에 시작한다(첫 입력이 먼저 오면 그때 — unlock).
+  setTimeout(startLoading, 1500);
 
   // 짧은 톤 하나. dur(초) 동안 freq1→freq2로 오실레이터 주파수를 스윕하고,
   // 볼륨을 vol 에서 지수적으로 거의 0까지 줄인다(뚝 끊기지 않고 자연스럽게 잦아든다).
@@ -9283,7 +10947,67 @@ var Sound = (function(){
     toggleMute: function(){
       muted = !muted;
       try { window.localStorage.setItem(KEY, muted ? '1' : '0'); } catch (e) {}
+      syncMusic();   // 43단계: 음악도 같이 끄고 켠다
       return muted;
+    },
+    /* 43단계: 지금 화면의 반복 곡('title' | 'play')과 멈춤 여부. 셸의 음악맞추기() 가 매 프레임 부른다 —
+       바뀐 것이 없으면 아무것도 안 한다. 곡이 바뀌면 지난 곡의 자리는 버린다(다음에 처음부터). */
+    music: function(name, hold, stage){
+      hold = !!hold;
+      var st = name === 'play' && stage > 0 ? Math.floor(stage) : musicStage;   // 판의 스테이지(판 밖이면 그대로 둔다)
+      if (name === musicWant && hold === musicHold && st === musicStage) return;
+      if (musicWant === 'play' && (name !== 'play' || st !== musicStage)){
+        // 판이 끝났다(또는 다른 스테이지의 판) — 그 묶음은 다음 판에 다음 곡으로. 자리는 버린다
+        if (playName) playTurn[playGroup] = (playTurn[playGroup] || 0) + 1;
+        runTrack = '';
+        loopOff.play = 0;
+        if (loopNow && loopNow.name === 'play') stopLoop(XFADE, false);
+      }
+      musicStage = st;
+      if (name !== musicWant && musicWant) loopOff[musicWant] = 0;
+      if (name !== musicWant && loopNow) stopLoop(XFADE, false);
+      musicWant = name;
+      musicHold = hold;
+      syncMusic();
+    },
+    // 43단계: 레벨업 카드로 새 무기를 처음 집었다 — 그 무기의 곡을 한 번. 나는 동안 플레이 곡을 줄인다.
+    weaponNew: function(id){
+      var name = 'weapon-' + id, c = ctx, b = bufs[name];
+      if (muted || !c || !b) return;
+      stopStinger();
+      if (c.state === 'suspended') c.resume();
+      musicNodes(c);
+      var t = c.currentTime;
+      var src = c.createBufferSource();
+      var g = c.createGain();
+      src.buffer = b;
+      g.gain.setValueAtTime(WEAPON_VOL, t);
+      src.connect(g);
+      g.connect(bus);
+      var me = { name: name, src: src, gain: g };
+      src.onended = function(){ if (stinger === me) stinger = null; };
+      src.start(t);
+      stinger = me;
+      var end = t + b.duration;
+      duck.gain.cancelScheduledValues(t);
+      duck.gain.setValueAtTime(duck.gain.value, t);
+      duck.gain.linearRampToValueAtTime(DUCK, t + DUCK_SEC);
+      duck.gain.setValueAtTime(DUCK, Math.max(t + DUCK_SEC, end - DUCK_SEC));
+      duck.gain.linearRampToValueAtTime(1, Math.max(t + DUCK_SEC, end - DUCK_SEC) + DUCK_SEC);
+    },
+    // 시험 · 개발 도구가 읽는 지금 상태(판 안에서는 안 부른다)
+    musicState: function(){
+      var ready = [];
+      for (var i = 0; loadOrder && i < loadOrder.length; i++) if (bufs[loadOrder[i]]) ready.push(loadOrder[i]);
+      var decoded = [];   // 풀어 둔 플레이 곡(하나까지)
+      for (var k = 0; k < playAll.length; k++) if (bufs[playAll[k]]) decoded.push(playAll[k]);
+      return { want: musicWant, hold: musicHold, loop: loopNow ? loopNow.name : '',
+               track: loopNow ? loopNow.track : '',   // 지금 나는 곡 파일 이름(예: play-3-a · title)
+               play: playName, stage: musicStage, group: playGroup, turns: JSON.parse(JSON.stringify(playTurn)),
+               plays: plays.slice(), decoded: decoded,
+               pos: loopNow ? loopNow.off + (ctx.currentTime - loopNow.at) : loopOff.play,   // 지금 곡의 자리(초) · 멈춰 있으면 이을 자리
+               stinger: stinger ? stinger.name : '', duck: duck ? duck.gain.value : 1,
+               ctx: ctx ? ctx.state : 'none', ready: ready };
     }
   };
 })();
@@ -9311,7 +11035,7 @@ var stageJustUnlocked = false;
 
 /* 기록을 받는 서버. 게임과 분리돼 있어서, 이 주소가 죽어도 게임은 멀쩡하다. */
 var RECORD_URL = 'https://nyang-api.sayingfuture.workers.dev/api/run';
-var GAME_VERSION = 'eaed34a2';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
+var GAME_VERSION = '4bd0397a';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
 // GAME_VERSION 은 IIFE 안에서 선언돼 콘솔에서 안 보인다. 배포가 반영됐는지
 // 확인할 유일한 방법이 "콘솔에서 버전 읽기"라서, window 에 따로 붙여둔다.
 window.게임버전 = GAME_VERSION;
@@ -9435,7 +11159,10 @@ rerollBtn.addEventListener('click', function(e){
 });
 
 function pick(c){
+  // 43단계: 고르기 전후의 무기 목록을 견줘 새 무기를 처음 집었으면 그 무기의 곡(강화 · 시작 무기는 안 낸다)
+  var had = c.kind === 'weapon' && !!world.weapons[c.id];
   world.applyChoice(c);
+  if (c.kind === 'weapon' && !had && world.weapons[c.id]) Sound.weaponNew(c.id);
   rerollBtn.style.display = 'none';
   overlay.classList.remove('on');
   paused = false;
@@ -9563,7 +11290,10 @@ function coopPickAfter(k){
   coopPickRender(k);
 }
 function coopPickChoose(k, choice){
+  // 43단계: 무기는 고양이마다 따로다 — 그 고양이의 목록을 고르기 전후로 견준다(core 는 지금 차례만 World 칸에 꺼내 둔다)
+  var had = choice.kind === 'weapon' && !!(k === world.catTurn ? world.weapons : world.cats[k].weapons)[choice.id];
   world.applyChoice(choice, k);
+  if (choice.kind === 'weapon' && !had && (k === world.catTurn ? world.weapons : world.cats[k].weapons)[choice.id]) Sound.weaponNew(choice.id);
   var st = coopPick[k];
   if (world.cats[k].cardsOwed > 0){       // 한 번에 여러 레벨 — 이 고양이는 한 장 더
     world.rollChoices(k);
@@ -9920,6 +11650,13 @@ function achievementCondition(cleared){
     if (!(typeof tree[id] === 'number' && tree[id] >= CONFIG.tree[id].maxStep)) treeDone = false;
   }
   var elites = world.stageCfg && world.stageCfg.elites;
+  // 42단계 — 동네가 있는 스테이지(6~8) 중 깬 수. 저장의 bestN 을 읽고, 이번 판을 깼으면 그 스테이지도 센다(stageOrder 고정 순서).
+  var towns = 0;
+  for (i = 0; i < CONFIG.stageOrder.length; i++){
+    var tsid = CONFIG.stageOrder[i], tst = CONFIG.stages[tsid], tb = sv['best' + tsid];
+    if (!tst || !tst.town) continue;
+    if ((cleared && world.stage === tsid) || (tb && tb.clears > 0)) towns++;
+  }
   return {
     sec: Math.floor(world.elapsed), cleared: !!cleared, level: world.level,
     kills: world.kills, bossIndex: world.bossIndex, nukes: world.nukesTaken,
@@ -9929,7 +11666,8 @@ function achievementCondition(cleared){
     revivesUsed: world.revivesUsed,
     resumed: runResumed,
     gearMaxLevel: gearMax, gearCap: gc.maxLevel, legendWorn: legendWorn, slotCount: gc.slots.length,
-    treeDone: CONFIG.tree.order.length > 0 && treeDone
+    treeDone: CONFIG.tree.order.length > 0 && treeDone,
+    townsCleared: towns   // 42단계 — 동네(6~8) 중 깬 스테이지 수(이번 판 포함)
   };
 }
 
@@ -10065,8 +11803,12 @@ function stageResultHtml(){
   if (world.stage >= 2 && CONFIG.stages[world.stage])
     out += '<small>' + escapeHtml(CONFIG.stages[world.stage].name) + '</small><br>';
   // 30단계: 번호를 넣어 만든다. 화면 글자는 예전과 같다(스테이지 2가 · 스테이지 3이).
-  if (typeof stageJustUnlocked === 'number' && CONFIG.stages[stageJustUnlocked])
-    out += '<b>\u{1F513} ' + stageUnlockedText(stageJustUnlocked) + '</b><br>';
+  if (typeof stageJustUnlocked === 'number' && CONFIG.stages[stageJustUnlocked]){
+    var ust = CONFIG.stages[stageJustUnlocked];
+    // 40단계: 새 동네가 열렸으면 동네 이름으로 알린다("🪳 새 동네가 열렸습니다 — 벌레 동네"). 1~5는 예전 그대로.
+    out += ust.town ? '<b>' + (ust.townEmoji || '\u{1F513}') + ' ' + TF('새 동네가 열렸습니다 — {town}', { town: ust.town }) + '</b><br>'
+                    : '<b>\u{1F513} ' + stageUnlockedText(stageJustUnlocked) + '</b><br>';
+  }
   return out;
 }
 /* 36단계: 협동 결과 화면의 성적표(계획/36-협동-다듬기-명세.md 2.4). 고양이마다 한 칸 — 준 피해 비율(막대 · 두 값의 합이 100,
@@ -10501,20 +12243,27 @@ function codexEnemies(){
     var 보스배율 = sx.bossHpMults ? sx.bossHpMults.join('/×') : sx.bossHpMult;
     var 배율값 = { name: escapeHtml(sx.name), a: sx.spawnMult, b: sx.enemyHpMult, c: sx.contactMult,
                 d: 보스배율, e: sx.coinMult };
-    codexNote(sx.coinMult === 1
+    codexNote(sx.town ? TF('<b>{name}</b>: 적 수 ×{a} · 체력 ×{b} · 피해 ×{c} · 보스 체력 ×{d}', 배율값)   // 42단계 — 동네엔 쥐가 없다
+      : sx.coinMult === 1
       ? TF('<b>{name}</b>: 쥐 수 ×{a} · 체력 ×{b} · 피해 ×{c} · 보스 체력 ×{d}', 배율값)
       : TF('<b>{name}</b>: 쥐 수 ×{a} · 체력 ×{b} · 피해 ×{c} · 보스 체력 ×{d} · 코인 ×{e}', 배율값));
   }
   // 적 목록은 art 블록이 갖고 있다. shell 은 ART 별칭(2481줄)으로만 닿는다 —
   // 맨 ENEMY_IDS 로 쓰면 ReferenceError 다.
+  var 지난동네 = 0;   // 42단계 — 동네(6~8)가 바뀔 때 소제목을 한 번
   for (var i = 0; i < ART.ENEMY_IDS.length; i++){
     var e = world.enemyInfo(ART.ENEMY_IDS[i]);
+    var 동네 = e.stageOnly && CONFIG.stages[e.stageOnly] && CONFIG.stages[e.stageOnly].town ? e.stageOnly : 0;
+    if (동네 && 동네 !== 지난동네){
+      codexSection((CONFIG.stages[동네].townEmoji || '') + ' ' + CONFIG.stages[동네].town);
+      지난동네 = 동네;
+    }
     // 이름이 비었거나 등장 시각이 숫자가 아니면 조용히 건너뛰지 않고 눈에 띄게 표시한다.
     // (예: 새 보스를 CONFIG.bosses 에 안 넣고 추가하면 여기서 바로 드러난다)
     var 이름 = e.name || TF('(이름 없음: {id})', { id: ART.ENEMY_IDS[i] });
     var 등장시각 = (typeof e.fromMin === 'number' && !isNaN(e.fromMin))
       ? e.fromMin : '?';
-    codexSectionIco(ENEMY_ICON[ART.ENEMY_IDS[i]], e.emoji,
+    codexSectionIco(enemyIcon(ART.ENEMY_IDS[i]), e.emoji,
                     이름 + (e.boss ? T(' (보스)') : ''));
     // 스테이지 2부터 나오는 쥐(25단계)는 등장 줄 앞에 "스테이지 2부터" 를 붙인다.
     // 28단계 전에는 "스테이지 2에만" 이었다 — 스테이지 3에도 같은 쥐가 나오면서 틀린 말이 됐다.
@@ -10528,6 +12277,7 @@ function codexEnemies(){
                        : e.eliteHps ? e.eliteHps.join(' · ')   // 두목쥐: 나올 때마다 정해진 값
                        : TF('{a} → {b} ({m}분)', { a: e.hp, b: e.hpLate, m: e.lateMin }));
     codexRow(T('공격력'), String(e.contact));
+    if (e.attack) codexRow(T('공격'), bossAttackText(e.attack) + (e.attack.alt ? ' / ' + bossAttackText(e.attack.alt) : ''));
     codexRow(T('이동 속도'), e.speed === 0 ? T('0 — 안 움직인다') : String(e.speed));
     if (e.range !== null)
       codexRow(T('사거리'), TF('{r} · 열매 피해 {d}', { r: e.range, d: e.shotDamage }));
@@ -10544,6 +12294,22 @@ function codexEnemies(){
         TF('{kind} · 경험치 {xp} · {pct}%', { kind: T(GEM_KIND_NAME[e.gem] || e.gem), xp: e.xp, pct: e.dropPct })
       : T('없음'));
   }
+}
+/* 42단계 — 도감의 보스 공격 한 줄(벌레 · 새 · 개 동네의 보스). 숫자는 CONFIG 의 그 값이다. */
+function bossAttackText(a){
+  var w = a.warnSec !== undefined ? a.warnSec : a.aimSec !== undefined ? a.aimSec : a.fuseSec;
+  switch (a.kind){
+    case 'leap':   return a.chain ? TF('덮치기 {n}번 이어서 · 예고 {w}초 · 피해 {d}', { n: a.chain, w: w, d: a.damage })
+                                  : TF('덮치기 · 예고 {w}초 · 피해 {d}', { w: w, d: a.damage });
+    case 'volley': return TF('침 {n}발 · 예고 {w}초 · 한 발 {d}', { n: a.count, w: w, d: a.shotDamage });
+    case 'brood':  return TF('알 {n}개 · {s}초마다 · {h}초 뒤 깬다', { n: a.eggs, s: a.everySec, h: CONFIG.enemies.egg.egg.hatchSec });
+    case 'bombs':  return TF('똥 폭격 · 예고 {w}초 · 피해 {d}', { w: w, d: a.damage });
+    case 'fan':    return TF('깃털 부채 {n}발 · 예고 {w}초 · 한 발 {d}', { n: a.count, w: w, d: a.shotDamage });
+    case 'rush':   return TF('큰 돌진 · 예고 {w}초 · 피해 {d}', { w: w, d: a.damage });
+    case 'summon': return TF('강아지 {n}마리 부르기 · 예고 {w}초', { n: a.count, w: w });
+    case 'bark':   return TF('짖기(밀어내기) · 예고 {w}초 · 피해 {d}', { w: w, d: a.damage });
+  }
+  return '?';
 }
 // 도감 보석 줄의 이름·모양 글자. 색은 CONFIG.gem.kinds 에서 읽는다(값을 두 벌 두지 않는다).
 var GEM_KIND_NAME = { blue: '파랑', green: '초록', yellow: '노랑', gold: '금색' };
@@ -11177,6 +12943,7 @@ function 새판준비(){
   else world.reset(Save.starter(), Save.stage());   // 상점에서 방금 장착했을 수도 있는 시작 무기와
                                                     // 마지막에 고른 스테이지(25단계)를 반영
   world.setLootSeed((Math.random() * 0x7fffffff) | 0);   // 판마다 다른 보석 운 (첫 reset 옆 주석)
+  prepareStageArt(world.stage);   // 40단계 — 벌레 동네의 바닥 · 그림을 판 밖에서 굽는다
   syncSoundTrackers();   // 새 판은 딜량 0·보스 없음 — 이전 판 값이 남아있지 않게 동기화
   catLastX = null;   // 이전 판 좌표가 남아있으면 안 되므로 리셋할 때마다 걸음 추적을 함께 비운다
   catLastX2 = null;  // 33단계: 2P 걸음도
@@ -11412,6 +13179,20 @@ function skipCelebrateIfActive(){
 window.addEventListener('keydown', skipCelebrateIfActive);
 window.addEventListener('pointerdown', skipCelebrateIfActive);
 
+/* 43단계: 지금 화면에 맞는 곡을 Sound 에 알린다. 화면을 여는 자리가 여럿이라(시작 화면 · 스테이지 고르기 · 상점 ·
+   도감 · 결과 · 이어하기 물음 · 이름 화면) 자리마다 부르지 않고 상태에서 매 프레임 정한다 — 한 자리를 빠뜨리는 일이 없다.
+   판 밖 화면은 시작 화면 곡, 판(레벨업 · 진화 카드 · 클리어 폭죽 포함)은 플레이 곡, 일시정지(와 거기서 연 도감 ·
+   도전과제)는 플레이 곡을 멈춘다. 할당 없음 — Sound.music 은 같은 값이면 바로 돌아간다. */
+function 음악맞추기(){
+  if (askingName || pendingRun || atStartScreen || inShop ||
+      (inCodex && codexOrigin !== 'pause') || (inAch && achOrigin !== 'pause') ||
+      world.gameOver || (world.cleared && paused)){
+    Sound.music('title', false);
+    return;
+  }
+  Sound.music('play', isPauseScreen || inCodex || inAch, world.stage);   // 스테이지로 플레이 곡 묶음을 고른다
+}
+
 var lastTime = 0;
 // 지난 프레임에 render() 를 건너뛰었는가 — 정지 상태로 막 들어온 프레임엔
 // (오버레이 뒤 배경을 최신 상태로 남기려) 반드시 한 번 그리고, 그 다음부터 건너뛴다.
@@ -11472,6 +13253,7 @@ function frame(now){
     world.update(CONFIG.step.ms / 1000);
   }
   pollSoundTriggers(now);   // 딜량·보스 상태 변화를 보고 타격·보스 등장 소리를 낸다
+  음악맞추기();   // 43단계: 지금 화면에 맞는 곡(바뀐 것이 없으면 아무것도 안 한다)
   var t1 = stressRecording ? performance.now() : 0;
   // 일시정지·오버레이 표시 중엔 world 가 안 움직이므로 화면도 안 바뀐다.
   // backdrop-filter 블러 재계산이 특히 무거워서, 매 프레임 다시 그릴 필요가 없다.
@@ -11501,7 +13283,7 @@ function showStagePick(coop){
   rerollBtn.style.display = 'none';
   overlayBtn.style.display = 'none';
 
-  // 30단계: 이 화면의 카드는 전부 낮은 한 줄 카드다(.card.row) — 여섯 장이 폰 한 화면에 들어가게.
+  // 30단계: "뒤로" 는 낮은 한 줄 카드다(.card.row).
   function rowCard(html, onActivate, disabled){
     var el = appendCard(html, onActivate, disabled);
     el.className += ' row';
@@ -11512,34 +13294,30 @@ function showStagePick(coop){
     else if (Save.stageUnlocked(sid)) coopStage = sid;
     새판시작();
   }
-
-  rowCard('<div class="ico">\u{25B6}\u{FE0F}</div>' +
-             '<div class="nm">' + escapeHtml(CONFIG.stages[1].name) + '</div>' +
-             '<div class="ds">' + T('기본 난이도') + '</div>',
-             function(){ 골라시작(1); }, false);
-  // 28단계: 스테이지 2·3 카드는 같은 모양이다. stageOrder 고정 순서로 훑는다.
-  // 누르는 함수가 번호를 붙잡도록 안쪽 함수로 한 장씩 만든다(var 반복문 변수는 하나뿐이다).
-  function stageCard(sid){
+  /* 40단계: 스테이지 칸은 두 줄 격자(.card.tile — 주인 선택: 시안의 가). 여덟 칸 + "뒤로" 가 폰 한 화면에 들어가게.
+     카드는 예전처럼 #cards 의 형제 버튼이다(감싸는 요소 없음 — 셈하는 시험이 그대로다). 두 줄로 묶는 폭은 CSS(#cards:has(.tile)).
+     잠긴 칸은 "{앞 번호}을/를 깨면 열림". 동네가 있는 스테이지(6~)는 그 동네 색 · 그림, 1~5는 쥐 동네. */
+  // 동네 색(CSS .card.tile.bug …) — 없는 번호는 지금 카드 색(쥐 동네). 41 · 42단계가 7 · 8을 더한다.
+  // 받침: 끝자리가 1 · 3 · 6 · 7 · 8 · 0 이면 "을", 아니면 "를"(일을 · 이를 · 삼을 · 사를 · 오를 · 육을 · 칠을 · 팔을 · 구를).
+  var TILE_CLASS = { 6: 'bug', 7: 'bird', 8: 'dog' }, JOSA_EUL = [1, 1, 0, 1, 0, 0, 1, 1, 1, 0];
+  function tileCard(sid){
     var st = CONFIG.stages[sid];
-    if (Save.stageUnlocked(sid)){
-      rowCard('<div class="ico">\u{1F525}</div>' +
-                 '<div class="nm">' + escapeHtml(st.name) + '</div>' +
-                 // 28단계 2차: 코인 배율이 1이면 "코인 1배" 라고 적지 않는다(이상하다).
-                 '<div class="ds">' + (st.coinMult === 1 ? T('더 많고 단단한 쥐')
-                                       : TF('더 많고 단단한 쥐 · 코인 {n}배', { n: st.coinMult })) + '</div>',
-                 function(){ 골라시작(sid); }, false);
-    } else {
-      // 잠긴 카드는 눌러도 아무 일도 없다(appendCard 의 disabled). 여는 조건을 같이 적는다.
-      rowCard('<div class="ico">\u{1F512}</div>' +
-                 '<div class="nm">' + escapeHtml(st.name) + '</div>' +
-                 // 30단계: 스테이지 3부터는 바로 앞 스테이지 번호를 넣는다(stageOrder 에서 하나 앞).
-                 '<div class="ds">' + (sid === 2 ? T('스테이지 1의 쥐왕을 잡으면 열립니다')
-                                                 : TF('스테이지 {n}의 쥐왕을 잡으면 열립니다',
-                                                      { n: CONFIG.stageOrder[CONFIG.stageOrder.indexOf(sid) - 1] })) + '</div>',
-                 null, true);
-    }
+    var open = sid === 1 || Save.stageUnlocked(sid);
+    var prev = CONFIG.stageOrder[CONFIG.stageOrder.indexOf(sid) - 1];
+    var ico = !open ? '\u{1F512}' : (st.townEmoji || '\u{1F42D}');
+    var ds = !open ? TF(JOSA_EUL[prev % 10] ? '{n}을 깨면 열림' : '{n}를 깨면 열림', { n: prev })
+           : sid === 1 ? T('기본 난이도') : st.town ? st.town
+           // 28단계 2차: 코인 배율이 1이면 "코인 1배" 라고 적지 않는다(이상하다)
+           : st.coinMult === 1 ? T('더 많고 단단한 쥐') : TF('더 많고 단단한 쥐 · 코인 {n}배', { n: st.coinMult });
+    var el = appendCard('<div class="nm">' + escapeHtml(st.name) + '</div>' +
+                        '<div class="ico">' + ico + '</div>' +
+                        '<div class="ds">' + escapeHtml(ds) + '</div>',
+                        open ? function(){ 골라시작(sid); } : null, !open);
+    el.className += ' tile' + (TILE_CLASS[sid] ? ' ' + TILE_CLASS[sid] : '');
+    return el;
   }
-  for (var si = 1; si < CONFIG.stageOrder.length; si++) stageCard(CONFIG.stageOrder[si]);
+  // 누르는 함수가 번호를 붙잡도록 안쪽 함수로 한 장씩 만든다(var 반복문 변수는 하나뿐이다). stageOrder 고정 순서.
+  for (var si = 0; si < CONFIG.stageOrder.length; si++) tileCard(CONFIG.stageOrder[si]);
   rowCard('<div class="ico">\u{21A9}\u{FE0F}</div>' +
              '<div class="nm">' + T('뒤로') + '</div>' +
              '<div class="ds">' + T('시작 화면으로') + '</div>',
