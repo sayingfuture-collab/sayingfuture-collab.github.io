@@ -10592,6 +10592,22 @@ var Sound = (function(){
   }
   document.addEventListener('pointerdown', unlock, { once: true });
   document.addEventListener('keydown', unlock, { once: true });
+  /* 43단계 고침: 터치의 pointerdown 은 브라우저가 "사용자 입력"으로 안 쳐 준다 — 손을 뗄 때(pointerup · touchend · click)에야 쳐 준다.
+     그래서 폰에서는 위 unlock 의 resume 이 먹지 않아 AudioContext 가 잠든 채 남고, 효과음(tone)이 나거나 음소거를 껐다 켤 때에야
+     깨어났다 — 들어가자마자 시작 화면 곡이 안 나던 까닭. 입력마다 잠들어 있으면 다시 깨우고 지금 화면의 곡을 맞춘다.
+     깨어 있고 곡이 맞으면 바로 돌아간다(할당 없음). */
+  function wake(){
+    var c = ctx;
+    if (!c) return;   // 아직 unlock 전 — unlock 이 만든다
+    if (c.state !== 'running' && (!document.visibilityState || document.visibilityState === 'visible')){
+      try { var p = c.resume(); if (p && p.catch) p.catch(function(){}); } catch (e) {}
+    }
+    syncMusic();
+  }
+  document.addEventListener('pointerup', wake);
+  document.addEventListener('touchend', wake);
+  document.addEventListener('click', wake);
+  document.addEventListener('keydown', wake);
 
   /* ── 43단계: 음악(계획/43-음악-명세.md) ──────────────────────────────────
      music/ 의 mp3 를 게임이 뜬 **뒤에** 하나씩 받는다(시작 화면 곡 → 무기 곡 열 · 플레이 곡은 판의 곡이 정해졌을 때 그 곡만). 없거나 · 끊기거나 ·
@@ -11035,7 +11051,7 @@ var stageJustUnlocked = false;
 
 /* 기록을 받는 서버. 게임과 분리돼 있어서, 이 주소가 죽어도 게임은 멀쩡하다. */
 var RECORD_URL = 'https://nyang-api.sayingfuture.workers.dev/api/run';
-var GAME_VERSION = '4bd0397a';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
+var GAME_VERSION = 'f62d0244';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
 // GAME_VERSION 은 IIFE 안에서 선언돼 콘솔에서 안 보인다. 배포가 반영됐는지
 // 확인할 유일한 방법이 "콘솔에서 버전 읽기"라서, window 에 따로 붙여둔다.
 window.게임버전 = GAME_VERSION;
