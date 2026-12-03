@@ -6621,13 +6621,19 @@ var GROUND_PALETTES_S7 = {
    가장 어두운 개(큰 개 몸 #6a4630)보다 모든 칸이 어둡다. 갈색 · 흰 개가 차가운 바탕에서 튄다. 풀 칸(p · P)은 물웅덩이 색,
    꽃 칸(f)은 이 동네에서 "뼈다귀" 색(장식 bone · 원래 꽃이 같이 쓴다) — 보석과 먼 흐린 베이지. */
 var GROUND_PALETTE_IDS_S8 = ['night8','dawn8','day8'];
+/* 48단계(2026-12-03): **밝은 시멘트 골목**으로 바꿨다 — 주인: "개동네도 좀 바닥을 밝은 쪽으로 하고 개들을 아예 어둡게 하거나
+   아님 반대로 해서 확실히 식별 할 수 있게 해야 할 것 같음"(시안 계획/48-시안-개-동네-바닥.html 의 다 = 밝은 바닥 + 어두운 개).
+   비 오는 밤 골목(짙은 푸른 회색 g #1a1e24 → #232830)에서는 큰 개 셋(몸 #7a6a5a · #6a6e7a · #6a4630)이 바닥에 묻혔다.
+   벌레 동네(46 · 47단계)처럼 이 동네도 위의 "어느 칸도 가장 어두운 개보다 어둡다"를 뒤집는다 — 바닥이 밝고 개가 그림자처럼
+   또렷하다(개 색은 ENEMY_ART 의 48단계 주석). 밤 → 새벽 → 낮으로 조금씩 밝다. 물웅덩이(p · P)는 바닥보다 짙은 파랑,
+   뼈다귀(f)는 바닥과 밝기가 가까운 흐린 베이지. */
 var GROUND_PALETTES_S8 = {
-  night8: { g:'#1a1e24', G:'#15181d', h:'#20252c', H:'#272d35', d:'#111418',
-            s:'#2f343b', S:'#23272d', p:'#24323f', P:'#1b2631', f:'#463f31' },
-  dawn8:  { g:'#1e2329', G:'#191d22', h:'#242a31', H:'#2b323a', d:'#14171b',
-            s:'#353b43', S:'#282d34', p:'#2a3a4a', P:'#1f2c38', f:'#4a4234' },
-  day8:   { g:'#232830', G:'#1d2128', h:'#2a3038', H:'#313841', d:'#181b20',
-            s:'#3b414a', S:'#2d323a', p:'#304254', P:'#243240', f:'#4e4636' }
+  night8: { g:'#737d88', G:'#68727c', h:'#7d8792', H:'#87919c', d:'#5a636d',
+            s:'#9aa0a7', S:'#858b92', p:'#5d7690', P:'#4f657c', f:'#a39d8a' },
+  dawn8:  { g:'#7c8691', G:'#717b85', h:'#86909b', H:'#909aa5', d:'#636c76',
+            s:'#a3a9b0', S:'#8e949b', p:'#667f99', P:'#576e85', f:'#aca693' },
+  day8:   { g:'#858f9a', G:'#7a848e', h:'#8f99a4', H:'#99a3ae', d:'#6c757f',
+            s:'#acb2b9', S:'#979da4', p:'#6f88a2', P:'#60778e', f:'#b5af9c' }
 };
 
 var GROUND_SETS = {
@@ -8000,12 +8006,15 @@ var ENEMY_ART = {
   crowking:    { sprite: 'crowking', tint: { D:'#101220', b:'#3e4466', l:'#6e78a0', G:'#2e3250', Y:'#d8d8e0', K:'#ff5a3c' }, flip: true, late: true },
   /* 42단계 — 개 동네(계획/42-시안-개-동네.html). 누렁이 대장 · 사냥개 · 큰 개는 강아지, 왕불독은 불독 그림에 색만 바꾼다.
      G 는 귀, P 는 혀. 큰 개는 시안보다 몸을 조금 밝혔다(#4a3020 → #6a4630) — 비 오는 골목 바닥보다 밝아야 한다. */
-  puppy:      { sprite: 'puppy',   tint: { D:'#2a1a10', b:'#c08a50', l:'#f0d8b0', G:'#7a4a28', K:'#120c08', P:'#f07a8a' }, flip: true, late: true },
-  bulldog:    { sprite: 'bulldog', tint: { D:'#2a2420', b:'#d8cfc0', l:'#fff6e8', G:'#8a6a50', K:'#120c08', P:'#f07a8a' }, flip: true, late: true },
+  /* 48단계(2026-12-03): 개를 전부 **짙은 색**으로 — 바닥이 밝아졌다(GROUND_PALETTES_S8 의 48단계 주석 · 주인이 고른 시안의 다).
+     전: 강아지 b #c08a50 · 불독 #d8cfc0 · 왕불독 #7a6a5a · 사냥개 #6a6e7a · 큰 개 #6a4630. 누렁이 대장만 금빛 그대로(두목 표시).
+     다시 고칠 때 개의 몸을 바닥(g #737d88 ~ #858f9a)만큼 밝히지 않는다 — 강아지는 짙은 갈색, 불독은 짙은 회색으로 가른다. */
+  puppy:      { sprite: 'puppy',   tint: { D:'#140c06', b:'#5c3a20', l:'#8e6238', G:'#3a2412', K:'#0a0604', P:'#f07a8a' }, flip: true, late: true },
+  bulldog:    { sprite: 'bulldog', tint: { D:'#121010', b:'#4c4640', l:'#7e766c', G:'#2e2a26', K:'#0a0604', P:'#f07a8a' }, flip: true, late: true },
   golddog:    { sprite: 'puppy',   tint: { D:'#3a2608', b:'#d9a520', l:'#f3d27a', G:'#a06a10', K:'#120c08', P:'#f07a8a' }, flip: true, late: true },
-  bigbulldog: { sprite: 'bulldog', tint: { D:'#1a1410', b:'#7a6a5a', l:'#b8a898', G:'#4a3a2a', K:'#ff3a2a', P:'#f07a8a' }, flip: true, late: true },
-  hound:      { sprite: 'puppy',   tint: { D:'#141418', b:'#6a6e7a', l:'#a8acb8', G:'#3a3e48', K:'#ffd24a', P:'#f07a8a' }, flip: true, late: true },
-  bigdog:     { sprite: 'puppy',   tint: { D:'#120c08', b:'#6a4630', l:'#a07050', G:'#2a1a10', K:'#ff5a3c', P:'#f07a8a' }, flip: true, late: true }
+  bigbulldog: { sprite: 'bulldog', tint: { D:'#0e0a08', b:'#3e342c', l:'#6a5c50', G:'#241c16', K:'#ff3a2a', P:'#f07a8a' }, flip: true, late: true },
+  hound:      { sprite: 'puppy',   tint: { D:'#0a0a0e', b:'#30333c', l:'#585c68', G:'#1c1e24', K:'#ffd24a', P:'#f07a8a' }, flip: true, late: true },
+  bigdog:     { sprite: 'puppy',   tint: { D:'#0a0604', b:'#3c2618', l:'#6a4630', G:'#1a100a', K:'#ff5a3c', P:'#f07a8a' }, flip: true, late: true }
 };
 var ENEMY_IDS = ['mouse','rat','fat','mole','slinger','brute','bomber','king1','king2','king3',
                  'roach','mosquito','egg','goldroach','bigroach','bigmosq','queen',   // 40단계 — 벌레 동네
@@ -11157,7 +11166,7 @@ var stageJustUnlocked = false;
 
 /* 기록을 받는 서버. 게임과 분리돼 있어서, 이 주소가 죽어도 게임은 멀쩡하다. */
 var RECORD_URL = 'https://nyang-api.sayingfuture.workers.dev/api/run';
-var GAME_VERSION = '0cbfd363';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
+var GAME_VERSION = '3b589c57';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
 // GAME_VERSION 은 IIFE 안에서 선언돼 콘솔에서 안 보인다. 배포가 반영됐는지
 // 확인할 유일한 방법이 "콘솔에서 버전 읽기"라서, window 에 따로 붙여둔다.
 window.게임버전 = GAME_VERSION;
@@ -12296,7 +12305,7 @@ function codexSection(글자){
    textContent 라서다 — 그림을 넣으려고 innerHTML 로 바꾸면, 지금은 전부
    내부 상수라 안전하지만 나중에 적 이름 같은 걸 넘기는 순간 통로가 열린다.
    그림이 필요한 자리만 이쪽을 쓴다. */
-function codexSectionIco(url, 이모지, 글자){
+function codexSectionIco(url, 이모지, 글자, 바탕){
   var d = document.createElement('div');
   d.className = 'shopSection';
   if (url){
@@ -12304,6 +12313,8 @@ function codexSectionIco(url, 이모지, 글자){
     im.className = 'wpnIcoSm';
     im.src = url;
     im.alt = '';
+    // 48단계: 바탕 색을 받으면 그림 뒤에 그 색 칩을 깐다(밝은 바닥 동네의 짙은 적 — 아래 도감의 적 탭)
+    if (바탕){ im.style.background = 바탕; im.style.borderRadius = '4px'; im.style.padding = '2px'; im.style.boxSizing = 'content-box'; }
     d.appendChild(im);
     d.appendChild(document.createTextNode(글자));
   } else {
@@ -12400,8 +12411,21 @@ function codexEnemies(){
     var 이름 = e.name || TF('(이름 없음: {id})', { id: ART.ENEMY_IDS[i] });
     var 등장시각 = (typeof e.fromMin === 'number' && !isNaN(e.fromMin))
       ? e.fromMin : '?';
+    /* 48단계: 바닥이 밝은 동네(벌레 · 개)의 적은 도감에서도 그 동네 바닥 색 위에 보여 준다 — 개를 짙은 색으로 바꾸자
+       어두운 도감 바탕에 그림이 묻혔다. 판에서 만나는 모습과도 같아진다. 바닥이 어두운 동네(새)와 쥐는 예전 그대로. */
+    var 칩동네 = 동네, 순서 = CONFIG.stageOrder || [];   // 보스는 stageOnly 가 없다 — 동네 스테이지의 보스 표에서 찾는다
+    for (var si = 0; !칩동네 && si < 순서.length; si++){
+      var 후보 = CONFIG.stages[순서[si]];
+      if (!후보 || !후보.town || !후보.bosses) continue;
+      for (var bj = 0; bj < 후보.bosses.length; bj++) if (후보.bosses[bj].typeId === ART.ENEMY_IDS[i]){ 칩동네 = 후보.id; break; }
+    }
+    var 동네바닥 = 칩동네 ? ART.GROUND_SETS[칩동네] : null, 칩 = '';
+    if (동네바닥){
+      var 낮색 = 동네바닥.palettes[동네바닥.ids[동네바닥.ids.length - 1]].g, 낮값 = parseInt(낮색.slice(1), 16);
+      if (0.299 * (낮값 >> 16) + 0.587 * ((낮값 >> 8) & 255) + 0.114 * (낮값 & 255) > 90) 칩 = 낮색;
+    }
     codexSectionIco(enemyIcon(ART.ENEMY_IDS[i]), e.emoji,
-                    이름 + (e.boss ? T(' (보스)') : ''));
+                    이름 + (e.boss ? T(' (보스)') : ''), 칩);
     // 스테이지 2부터 나오는 쥐(25단계)는 등장 줄 앞에 "스테이지 2부터" 를 붙인다.
     // 28단계 전에는 "스테이지 2에만" 이었다 — 스테이지 3에도 같은 쥐가 나오면서 틀린 말이 됐다.
     // (e.stageOnly 는 "처음 나오는 스테이지" 번호다. 아래 숫자는 그 스테이지의 값이고, 뒤 스테이지에서는 더 세다.)
