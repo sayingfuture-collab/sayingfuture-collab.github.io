@@ -1496,15 +1496,18 @@ var CONFIG = {
     magnet:    { name: '예민한 코',     emoji: '\u{1F43D}', pct: 12, desc: '젬을 더 멀리서 줍습니다' },
     xpGain:    { name: '영리한 사냥',   emoji: '\u{1F9E0}', pct: 8,  desc: '경험치를 더 많이 받아 빨리 강해집니다' }
   },
-  /* 시작 무기 해금가. 봇 시뮬 600판(무기별 강화0/강화풀 각 30판)의 클리어율
-     순서를 그대로 따랐다. 측정 근거는 계획/10-시작무기-해금-측정결과.md.
-     싼 것부터 사게 두되, 판을 뒤집는 bone 은 한참 뒤에 오도록 세게 매겼다. */
+  /* 시작 무기 해금가(45단계 — 2026-12-03 주인 "상점 무기 가격 순위대로 다시 매기고").
+     무기 시험대(tests/weapon-bench.js — 무기 하나만 5성, 붙어서 · 도망 · 보스 세 칸)의 순위로 정했다:
+     진화 전 세 칸 순위합 + 진화 후 세 칸 순위합이 작을수록 센 무기(같으면 진화 전이 작은 쪽).
+     앞발은 처음부터 가진 무기라 0. 나머지 아홉: 1위 30,000 · 2~3위 15,000 · 4~6위 9,000 · 7~9위 4,000.
+     순위 계산표는 계획/45-관문결과.md. 그 전(10단계)은 2026-11 초 봇 클리어율 순서였다(bone 30,000).
+     값을 바꿔도 이미 산 무기는 그대로 가진다(저장의 unlocked 는 안 건드린다). */
   starterCosts: {
     claw: 0,
-    yarn: 4000, tail: 4000,
-    laser: 9000, friend: 9000, tornado: 9000, zap: 9000,
-    catnip: 15000, milk: 15000,
-    bone: 30000
+    catnip: 30000,
+    tornado: 15000, laser: 15000,
+    bone: 9000, friend: 9000, zap: 9000,
+    milk: 4000, yarn: 4000, tail: 4000
   },
   /* 스킬 트리의 가지(26단계). 줄기는 위의 meta 다섯 가지 그대로이고, 줄기(trunk)가 needStep
      단계에 닿으면 그 밑의 가지가 열린다. 명세 3절 표 그대로다.
@@ -2561,8 +2564,11 @@ function World(config, metaLevels, loadout){
         재타격 간격마다 맞는다. 부채꼴 밖이 되어도 놓지 않는다. 회오리가 사라지면 그 자리에 놓인다(grabP 가 비활성).
      ② 안 붙잡힌 쥐는 **앞쪽 부채꼴**(가는 방향 좌우 pullConeDeg) · 반경 안일 때만 중심 쪽으로 초당 pullSpeed 만큼
         빨려 오고, 닿으면 붙잡힌다. 다른 회오리에 붙잡힌 쥐는 빼앗지 않는다.
-     ③ 보스 · 두목쥐도 똑같이 끌린다 — 주인: "보스도 끌려서 밀리게 해줘"(2026-11-26). 11-21 ~ 11-26 은 보스를
-        안 건드렸다(밀면 보스가 영영 못 다가와서).
+     ③ 보스(적 표의 boss — 모든 스테이지의 bossList)는 빨아들이지도 붙잡지도 않는다. 피해는 그대로 준다.
+        두목(엘리트) · 보통 적은 위 ① ② 그대로 끌린다.
+        지난 일: 11-21 ~ 11-26 은 보스를 안 건드렸다(밀면 보스가 영영 못 다가와서) → 11-26 주인 "보스도 끌려서 밀리게
+        해줘"로 보스도 끌었다(12-03 44단계에서 공격 중인 보스만 뺐다) → 12-03 주인 "보스만 안끌려가는걸로 바꿔줘
+        끌려가니까 너무 사기더라고"(45단계)로 보스는 다시 안 끈다.
      칸 이름(pullRadius · pullSpeed · 진화표의 pull)은 "빨아들이는 범위 · 세기" 다. */
   this._pullDt = 0;
   var pullCone = config.weapons && config.weapons.tornado && config.weapons.tornado.pullConeDeg;
@@ -2571,8 +2577,8 @@ function World(config, metaLevels, loadout){
     var p = self._proj;
     if (p === null || !p.active || !e.active) return;
     if (p.pullRadius <= 0) return;
-    // 44단계 — 공격 중인 보스(덮치기 · 큰 돌진 · 조준 · 짖기)는 안 붙잡는다. 공격이 없는 쥐 보스는 atkState 가 늘 0 이라 그대로다.
-    if (e.atkState !== 0) return;
+    // ③ 45단계 — 보스는 안 끈다(위 주석). 공격(atkState)이 있는 적은 보스뿐이라 44단계의 "공격 중이면 안 붙잡는다"도 여기에 들어간다.
+    if (self.config.enemies[e.typeId].boss) return;
     var dt = self._pullDt;
     var step = p.pullSpeed * dt;
     var dx, dy, d, to;
@@ -3310,8 +3316,7 @@ World.prototype.bossAttackTick = function(dt){
       b.atkCd = a.everySec;
       return;
     }
-    b.atkState = 1;  b.atkT = 0;  b.atkN = 0;
-    b.grabP = null;                         // 44단계 — 토네이도에 붙잡혀 있었으면 공격을 시작할 때 푼다(공격 중엔 안 붙잡힌다)
+    b.atkState = 1;  b.atkT = 0;  b.atkN = 0;   // (44단계의 "공격을 시작할 때 grabP 를 푼다"는 45단계에서 뺐다 — 보스는 아예 안 붙잡힌다)
     if (a.kind === 'rush'){
       // 42단계 — 큰 돌진: 방향을 굳히고(atkX·atkY) 남은 거리를 atkOx 에 둔다. 달리는 동안 몸은 안 닿는다(돌진 피해만).
       b.atkX = dx / len;  b.atkY = dy / len;  b.atkOx = a.dist;
@@ -11145,7 +11150,7 @@ var stageJustUnlocked = false;
 
 /* 기록을 받는 서버. 게임과 분리돼 있어서, 이 주소가 죽어도 게임은 멀쩡하다. */
 var RECORD_URL = 'https://nyang-api.sayingfuture.workers.dev/api/run';
-var GAME_VERSION = 'e298109f';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
+var GAME_VERSION = 'd44a7f32';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
 // GAME_VERSION 은 IIFE 안에서 선언돼 콘솔에서 안 보인다. 배포가 반영됐는지
 // 확인할 유일한 방법이 "콘솔에서 버전 읽기"라서, window 에 따로 붙여둔다.
 window.게임버전 = GAME_VERSION;
