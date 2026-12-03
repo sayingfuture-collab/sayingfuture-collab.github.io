@@ -437,7 +437,7 @@ var EN = {
             bigroach: 'Giant Roach', bigmosq: 'Giant Mosquito', queen: 'Bug Queen',
             bigpigeon: 'Giant Pigeon', oneeyecrow: 'One-Eyed Crow', crowking: 'Crow King',
             bigbulldog: 'Giant Bulldog', hound: 'Hound', bigdog: 'Big Dog' },
-  stages: { 1: 'Stage 1', 2: 'Stage 2', 3: 'Stage 3', 4: 'Stage 4', 5: 'Stage 5', 6: 'Stage 6', 7: 'Stage 7', 8: 'Stage 8' },
+  stages: { 1: 'Stage 1', 2: 'Stage 2', 3: 'Stage 3', 4: 'Stage 4', 5: 'Stage 5', 6: 'Stage 6', 7: 'Stage 8', 8: 'Stage 7' },   // 49단계: 속 번호 7 = 새(화면 8), 8 = 개(화면 7)
   towns:  { 6: 'Bug Town', 7: 'Bird Town', 8: 'Dog Town' },
   meta: {
     power:  { name: 'Sharp Claws',   desc: 'Your attacks hit harder' },
@@ -502,8 +502,8 @@ var EN = {
     clear5:    { name: 'King of the Crimson Night', desc: 'Clear Stage 5' },
     /* 42단계 */
     clear6:    { name: 'Bug Catcher',        desc: 'Clear Stage 6' },
-    clear7:    { name: 'Eyes on the Sky',    desc: 'Clear Stage 7' },
-    clear8:    { name: 'Not Afraid of Dogs', desc: 'Clear Stage 8' },
+    clear7:    { name: 'Eyes on the Sky',    desc: 'Clear Stage 8' },   // 49단계: 속 번호 7 = 새 = 화면 8
+    clear8:    { name: 'Not Afraid of Dogs', desc: 'Clear Stage 7' },
     towns3:    { name: 'Around the Block',   desc: 'Clear Stages 6, 7 and 8' },
     bomb100:   { name: 'Fireworks',          desc: 'Take out 100 rats with explosions in one run' },
     bombsafe:  { name: 'Step Back',          desc: 'Clear Stage 3 or higher with more than 10 explosions and never get hit by one' },
@@ -1350,7 +1350,9 @@ var CONFIG = {
      숫자를 직접 읽고 고치기 때문이다.
      배율은 World.stageMult 가 읽는다(없으면 1 — evoMult 와 같은 방식).
      elites 의 hp 는 최종값이다(시간 배율·스테이지 체력 배율을 안 받는다 — 보스와 같다). */
-  stageOrder: [1, 2, 3, 4, 5, 6, 7, 8],
+  /* 49단계(2026-12-03, 주인: "해보니까 새가 더 어렵더라") — 개(8)를 새(7) 앞으로. 속 번호(id)는 그대로라
+     저장 · 기록 서버 · 노래 · 바닥이 동네를 따라간다. 화면 번호는 stageNo(id) = 이 표의 자리 + 1. */
+  stageOrder: [1, 2, 3, 4, 5, 6, 8, 7],
   stages: {
     1: { id: 1, name: '스테이지 1' },
     2: { id: 2, name: '스테이지 2',
@@ -1443,7 +1445,8 @@ var CONFIG = {
                    { atMin: 15, typeId: 'queen',    name: '여왕벌레' } ],
          noMole: true },
     /* 41단계 — 🐦 새 동네(계획/41-새-동네-명세.md). 땅을 걷는 적이 없다. 숫자는 스테이지 6과 5의 사이에서 출발한다. */
-    7: { id: 7, name: '스테이지 7', town: '새 동네', townEmoji: '\u{1F426}',
+    // 49단계: 이름은 화면 번호 8(속 번호 7 그대로 — 저장 · 노래 · 바닥 · 서버는 7)
+    7: { id: 7, name: '스테이지 8', town: '새 동네', townEmoji: '\u{1F426}',
          spawnMult: 1.6, enemyHpMult: 3.4, contactMult: 1.8,
          bossHpMult: 3.8, bossContactMult: 1.2,
          bossHpMults: [3.8, 5.5, 8.5],
@@ -1461,7 +1464,8 @@ var CONFIG = {
          noMole: true },
     /* 42단계 — 🐕 개 동네(계획/42-개-동네-명세.md). 스테이지 5와 같은 숫자(3.9 · 1.95)에서 출발했다가, 봇이 1분에 무너져(초반 벽)
        몸 체력 · 닿는 피해를 스테이지 6 자리(3.0 · 1.7)로 내렸다 — 계획/42-관문결과.md 의 변형 표. 주인이 해 본 뒤 고친다. */
-    8: { id: 8, name: '스테이지 8', town: '개 동네', townEmoji: '\u{1F415}',
+    // 49단계: 이름은 화면 번호 7(속 번호 8 그대로)
+    8: { id: 8, name: '스테이지 7', town: '개 동네', townEmoji: '\u{1F415}',
          spawnMult: 1.6, enemyHpMult: 3.0, contactMult: 1.7,
          bossHpMult: 4.4, bossContactMult: 1.25,
          bossHpMults: [4.4, 6.6, 11],
@@ -1713,17 +1717,28 @@ var STAGE_IDS = CONFIG.stageOrder;
    셋째가 없으니 3은 늘 1이 되고, 2·1 동작은 예전 그대로다.
    30단계: 스테이지 N 은 1…N−1 을 전부 한 번 이상 깼을 때만. 둘째 인자부터 차례로 스테이지 1, 2, 3, 4…의
    클리어 수다. 배열 하나로도 받는다(normalizeStagePick(4, [1, 1, 1])) — 셸이 stageOrder 를 훑어 만든 배열.
-   인자가 모자라면 그 스테이지는 잠긴 것이다. 번호를 손으로 나열하지 않으므로 스테이지가 늘어도 그대로다. */
+   인자가 모자라면 그 스테이지는 잠긴 것이다. 번호를 손으로 나열하지 않으므로 스테이지가 늘어도 그대로다.
+   49단계: 순서표를 바꾸면서 "이미 한 번 이상 깬 스테이지는 연다"를 더했다 — 새(7)를 깨고 개(8)는 못 깬 옛 저장에서
+   새가 다시 잠기지 않게. 클리어 수도 순서표 자리 순서다. */
 function normalizeStagePick(rawStage){
   if (typeof rawStage !== 'number' || STAGE_IDS.indexOf(rawStage) < 0) return 1;
   var list = arguments, off = 1;
   if (Array.isArray(arguments[1])){ list = arguments[1]; off = 0; }
   var pos = STAGE_IDS.indexOf(rawStage);
+  var own = list[off + pos];
+  if (typeof own === 'number' && own >= 1) return rawStage;
   for (var i = 0; i < pos; i++){
     var c = list[off + i];
     if (typeof c !== 'number' || !(c >= 1)) return 1;
   }
   return rawStage;
+}
+
+/* 49단계 — 화면에 적는 스테이지 번호. 속 번호(id)를 순서표의 자리 + 1 로 바꾼다(새 7 → 8, 개 8 → 7).
+   모르는 번호는 그 번호 그대로. 판 밖(글자 만들 때)에서만 부른다. */
+function stageNo(id){
+  var pos = STAGE_IDS.indexOf(id);
+  return pos < 0 ? id : pos + 1;
 }
 
 /* ── 26단계: 스킬 트리 · 장비 · 뽑기 ─────────────────────────────────
@@ -6424,6 +6439,7 @@ global.CatCore = {
   CAT_NUM_KEYS: CAT_NUM_KEYS,   // 33단계 — 협동 묶음의 칸(값)
   normalizeStarterSave: normalizeStarterSave,
   normalizeStagePick: normalizeStagePick,
+  stageNo: stageNo,   // 49단계 — 화면 번호
   // 26단계 — 스킬 트리 · 장비 · 뽑기
   TREE_IDS: TREE_IDS,
   GEAR_IDS: GEAR_IDS,
@@ -8068,6 +8084,7 @@ root.CatArt = {
 var CONFIG = window.CatCore.CONFIG;
 var normalizeStarterSave = window.CatCore.normalizeStarterSave;
 var normalizeStagePick = window.CatCore.normalizeStagePick;
+var stageNo = window.CatCore.stageNo;   // 49단계 — 속 번호 → 화면 번호
 // 26단계 — 트리·장비·뽑기 규칙은 core 의 순수 함수가 갖고 있다. 셸은 부르기만 한다.
 var normalizeLoadoutSave = window.CatCore.normalizeLoadoutSave;
 var coreGachaPull = window.CatCore.gachaPull;
@@ -8215,10 +8232,12 @@ var ACHIEVEMENTS = [
   /* 42단계 — 새 동네 셋(6~8). clear2~5 와 같은 방식(그 번호를 깼을 때만). towns3 은 셋을 다 깬 판(이번 판 포함 — townsCleared). */
   { id: 'clear6', name: '벌레 잡는 고양이', desc: '스테이지 6을 깬다',
     test: function(c){ return !!c.cleared && c.stage === 6; } },
-  { id: 'clear7', name: '하늘을 본 고양이', desc: '스테이지 7을 깬다',
-    test: function(c){ return !!c.cleared && c.stage === 7; } },
-  { id: 'clear8', name: '개도 무섭지 않아', desc: '스테이지 8을 깬다',
+  // 49단계: 속 번호 7(새)은 화면에서 스테이지 8, 8(개)은 스테이지 7 — 설명만 화면 번호로. id · test 는 속 번호 그대로.
+  // 목록 순서도 화면 번호 순(개 7 → 새 8) — 도전과제 화면이 이 순서로 그린다.
+  { id: 'clear8', name: '개도 무섭지 않아', desc: '스테이지 7을 깬다',
     test: function(c){ return !!c.cleared && c.stage === 8; } },
+  { id: 'clear7', name: '하늘을 본 고양이', desc: '스테이지 8을 깬다',
+    test: function(c){ return !!c.cleared && c.stage === 7; } },
   { id: 'towns3', name: '동네 한 바퀴', desc: '스테이지 6 · 7 · 8을 모두 깬다',
     test: function(c){ return !!c.cleared && c.townsCleared >= 3; } }
 ];
@@ -10312,7 +10331,8 @@ function drawHud(){
   ctx.fillStyle = '#f7efd8';
   // 스테이지 2 판에만 앞에 S2 를 붙인다(25단계). 스테이지 1 글자 줄은 예전 그대로다.
   // 28단계: 스테이지 3 판은 S3. 30단계: 번호를 그대로 붙인다(S4 · S5).
-  var hudLine = (world.stage >= 2 ? 'S' + world.stage + ' ' : '') +
+  // 49단계: 화면 번호(stageNo) — 개(속 8) 판은 S7, 새(속 7) 판은 S8.
+  var hudLine = (world.stage >= 2 ? 'S' + stageNo(world.stage) + ' ' : '') +
                'Lv.' + world.level + '   ' + mm + ':' + (ss < 10 ? '0' : '') + ss +
                // 40단계: 벌레 동네에서는 "잡은 벌레", 41단계: 새 동네에서는 "잡은 새"(1~5는 예전 그대로 "잡은 쥐")
                '   ' + TF(world.stage === 6 ? '잡은 벌레 {n}' : world.stage === 7 ? '잡은 새 {n}' : world.stage === 8 ? '잡은 개 {n}' : '잡은 쥐 {n}', { n: world.kills }) +
@@ -11166,7 +11186,7 @@ var stageJustUnlocked = false;
 
 /* 기록을 받는 서버. 게임과 분리돼 있어서, 이 주소가 죽어도 게임은 멀쩡하다. */
 var RECORD_URL = 'https://nyang-api.sayingfuture.workers.dev/api/run';
-var GAME_VERSION = '3b589c57';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
+var GAME_VERSION = '0ea773d5';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
 // GAME_VERSION 은 IIFE 안에서 선언돼 콘솔에서 안 보인다. 배포가 반영됐는지
 // 확인할 유일한 방법이 "콘솔에서 버전 읽기"라서, window 에 따로 붙여둔다.
 window.게임버전 = GAME_VERSION;
@@ -12057,7 +12077,8 @@ function shareResult(btn, text){
 /* "스테이지 N이/가 열렸습니다". 조사는 번호 끝자리의 한국어 발음으로 고른다
    (영·일·삼·육·칠·팔 → 이, 이·사·오·구 → 가). 영어는 둘 다 'Stage {n} unlocked'. */
 var STAGE_JOSA = ['이', '이', '가', '이', '가', '가', '이', '이', '이', '가'];
-function stageUnlockedText(n){
+function stageUnlockedText(sid){
+  var n = stageNo(sid);   // 49단계: 속 번호 → 화면 번호(받침도 화면 번호로)
   return STAGE_JOSA[n % 10] === '가' ? TF('스테이지 {n}가 열렸습니다', { n: n })
                                     : TF('스테이지 {n}이 열렸습니다', { n: n });
 }
@@ -12398,9 +12419,25 @@ function codexEnemies(){
   }
   // 적 목록은 art 블록이 갖고 있다. shell 은 ART 별칭(2481줄)으로만 닿는다 —
   // 맨 ENEMY_IDS 로 쓰면 ReferenceError 다.
+  /* 49단계: 도감의 적도 화면 번호 순으로 — 개 동네(화면 7)가 새 동네(화면 8) 앞. ART.ENEMY_IDS 는 그림을 굽는 순서라
+     그대로 두고 여기서만 다시 줄 세운다(동네가 없는 쥐는 0 — 맨 앞 그대로, 같은 동네 안의 순서도 그대로). */
+  var 적줄 = [];
+  for (var oi = 0; oi < ART.ENEMY_IDS.length; oi++){
+    var oe = world.enemyInfo(ART.ENEMY_IDS[oi]);
+    var od = oe.stageOnly && CONFIG.stages[oe.stageOnly] && CONFIG.stages[oe.stageOnly].town ? oe.stageOnly : 0;
+    for (var os = 0; !od && os < CONFIG.stageOrder.length; os++){   // 보스는 stageOnly 가 없다 — 동네의 보스 표에서 찾는다
+      var ot = CONFIG.stages[CONFIG.stageOrder[os]];
+      if (!ot || !ot.town || !ot.bosses) continue;
+      for (var ob = 0; ob < ot.bosses.length; ob++) if (ot.bosses[ob].typeId === ART.ENEMY_IDS[oi]){ od = ot.id; break; }
+    }
+    적줄.push({ id: ART.ENEMY_IDS[oi], at: od ? stageNo(od) : 0, i: oi });
+  }
+  적줄.sort(function(p, q){ return p.at - q.at || p.i - q.i; });
+  var 적들 = [];
+  for (var ok = 0; ok < 적줄.length; ok++) 적들.push(적줄[ok].id);
   var 지난동네 = 0;   // 42단계 — 동네(6~8)가 바뀔 때 소제목을 한 번
-  for (var i = 0; i < ART.ENEMY_IDS.length; i++){
-    var e = world.enemyInfo(ART.ENEMY_IDS[i]);
+  for (var i = 0; i < 적들.length; i++){
+    var e = world.enemyInfo(적들[i]);
     var 동네 = e.stageOnly && CONFIG.stages[e.stageOnly] && CONFIG.stages[e.stageOnly].town ? e.stageOnly : 0;
     if (동네 && 동네 !== 지난동네){
       codexSection((CONFIG.stages[동네].townEmoji || '') + ' ' + CONFIG.stages[동네].town);
@@ -12408,7 +12445,7 @@ function codexEnemies(){
     }
     // 이름이 비었거나 등장 시각이 숫자가 아니면 조용히 건너뛰지 않고 눈에 띄게 표시한다.
     // (예: 새 보스를 CONFIG.bosses 에 안 넣고 추가하면 여기서 바로 드러난다)
-    var 이름 = e.name || TF('(이름 없음: {id})', { id: ART.ENEMY_IDS[i] });
+    var 이름 = e.name || TF('(이름 없음: {id})', { id: 적들[i] });
     var 등장시각 = (typeof e.fromMin === 'number' && !isNaN(e.fromMin))
       ? e.fromMin : '?';
     /* 48단계: 바닥이 밝은 동네(벌레 · 개)의 적은 도감에서도 그 동네 바닥 색 위에 보여 준다 — 개를 짙은 색으로 바꾸자
@@ -12417,19 +12454,19 @@ function codexEnemies(){
     for (var si = 0; !칩동네 && si < 순서.length; si++){
       var 후보 = CONFIG.stages[순서[si]];
       if (!후보 || !후보.town || !후보.bosses) continue;
-      for (var bj = 0; bj < 후보.bosses.length; bj++) if (후보.bosses[bj].typeId === ART.ENEMY_IDS[i]){ 칩동네 = 후보.id; break; }
+      for (var bj = 0; bj < 후보.bosses.length; bj++) if (후보.bosses[bj].typeId === 적들[i]){ 칩동네 = 후보.id; break; }
     }
     var 동네바닥 = 칩동네 ? ART.GROUND_SETS[칩동네] : null, 칩 = '';
     if (동네바닥){
       var 낮색 = 동네바닥.palettes[동네바닥.ids[동네바닥.ids.length - 1]].g, 낮값 = parseInt(낮색.slice(1), 16);
       if (0.299 * (낮값 >> 16) + 0.587 * ((낮값 >> 8) & 255) + 0.114 * (낮값 & 255) > 90) 칩 = 낮색;
     }
-    codexSectionIco(enemyIcon(ART.ENEMY_IDS[i]), e.emoji,
+    codexSectionIco(enemyIcon(적들[i]), e.emoji,
                     이름 + (e.boss ? T(' (보스)') : ''), 칩);
     // 스테이지 2부터 나오는 쥐(25단계)는 등장 줄 앞에 "스테이지 2부터" 를 붙인다.
     // 28단계 전에는 "스테이지 2에만" 이었다 — 스테이지 3에도 같은 쥐가 나오면서 틀린 말이 됐다.
     // (e.stageOnly 는 "처음 나오는 스테이지" 번호다. 아래 숫자는 그 스테이지의 값이고, 뒤 스테이지에서는 더 세다.)
-    var 전용 = e.stageOnly ? TF('스테이지 {n}부터', { n: e.stageOnly }) + ' · ' : '';
+    var 전용 = e.stageOnly ? TF('스테이지 {n}부터', { n: stageNo(e.stageOnly) }) + ' · ' : '';
     // 두목쥐는 세 번 나오므로 시각을 전부 적는다(첫 시각만 적으면 나머지를 체력표로 짐작해야 한다).
     codexRow(T('등장'), 전용 + (e.eliteMins ? TF('{n}분에 나타난다', { n: e.eliteMins.join(' · ') })
                               : e.boss ? TF('{n}분에 나타난다', { n: 등장시각 })
@@ -13465,7 +13502,7 @@ function showStagePick(coop){
   function tileCard(sid){
     var st = CONFIG.stages[sid];
     var open = sid === 1 || Save.stageUnlocked(sid);
-    var prev = CONFIG.stageOrder[CONFIG.stageOrder.indexOf(sid) - 1];
+    var prev = stageNo(CONFIG.stageOrder[CONFIG.stageOrder.indexOf(sid) - 1]);   // 49단계: 앞 칸의 화면 번호
     var ico = !open ? '\u{1F512}' : (st.townEmoji || '\u{1F42D}');
     var ds = !open ? TF(JOSA_EUL[prev % 10] ? '{n}을 깨면 열림' : '{n}를 깨면 열림', { n: prev })
            : sid === 1 ? T('기본 난이도') : st.town ? st.town
