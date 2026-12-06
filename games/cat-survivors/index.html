@@ -418,6 +418,7 @@ var EN = {
     mole:  { name: 'Mole' },
     slinger: { name: 'Slingshot Rat' },
     brute:   { name: 'Ringleader Rat' },
+    goldrat: { name: 'Golden Rat' },
     bomber:  { name: 'Bomb Rat' },
     /* 40단계 — 벌레 동네 */
     roach:     { name: 'Cockroach' },
@@ -524,8 +525,8 @@ var EN = {
     '이번 판을 버리고 처음부터 할까요?': 'Abandon this run and start over?',
     '{m}분 {s}초 · Lv.{lv} 까지 온 판입니다.': 'You are {m}m {s}s in at Lv.{lv}.',
     '네, 처음부터': 'Yes, start over',
-    '이번 판은 사라집니다<br>모은 코인 {n}개도 안 들어옵니다<br>시작 화면으로 갑니다':
-      'This run will be lost<br>Its {n} coins are forfeited<br>Back to the title screen',
+    '이번 판은 사라집니다<br>모은 코인 {n}개 중 절반 {h}개만 받습니다<br>시작 화면으로 갑니다':
+      'This run will be lost<br>You keep half of its {n} coins: {h}<br>Back to the title screen',
     '아니요': 'No',
     '이 판 계속하기': 'Keep playing',
     '{m}분 {s}초 · Lv.{lv}': '{m}m {s}s · Lv.{lv}',
@@ -557,7 +558,8 @@ var EN = {
     'A · D 로 옮기고 스페이스로 고르기': 'A · D to move, Space to pick',
     '← · → 로 옮기고 엔터로 고르기': '← · → to move, Enter to pick',
     '도와줘!': 'Help!',
-    '지금 나가면 이 판의 코인을 못 받습니다': "Leaving now forfeits this run's coins",
+    // 52단계: 협동 · 성탄 판의 일시정지 안내(이어하기가 없는 판)
+    '창을 닫으면 이 판은 사라집니다 · 처음부터로 끝내면 코인 절반': 'Closing the window loses this run · Start over keeps half the coins',
     // 35단계: 분할 화면 — 쓰러진 고양이의 반쪽
     '친구가 옆에 오면 일어납니다': 'Your friend can revive you up close',
     // 36단계: 협동 결과의 성적표 · 판 시작의 키 안내 · 일시정지의 카드 키
@@ -593,6 +595,14 @@ var EN = {
     // 35단계: 시작 화면의 "둘이서" 카드 · 협동의 스테이지 고르기 키 안내
     '둘이서': 'Two Players',
     '한 키보드로 같이 하기': 'Play together on one keyboard',
+    // 🎄 50단계: 성탄 에디션 카드 · 결과 화면
+    '성탄 에디션': 'Christmas Edition',
+    '7분짜리 성탄 판': 'A 7-minute holiday run',
+    '시작 화면': 'Title screen',
+    '본편 · 성탄 에디션 고르기': 'Pick main game or Christmas Edition',
+    // 🎄 51단계: 도감의 황금 쥐 줄
+    '{t}에 {n}마리씩': '{n} at a time at {t}',
+    '한 마리에 {n}': '{n} each',
     '1P: WASD · 2P: 방향키': '1P: WASD · 2P: Arrow keys',
     '다시 하기': 'Play Again',
     '홈으로': 'Home',
@@ -1042,6 +1052,11 @@ var CONFIG = {
     brute:   { emoji: '\u{1F42D}', name: '두목쥐', hp: 300, speed: 60, radius: 24, contact: 16, xp: 40, size: 50,
                color: '#d9a520', coin: 40,
                gem: 'gold', dropPct: 100 },
+    /* 🎄 51단계 — 황금 쥐(성탄 판에만 · CONFIG.xmas.golden 이 시각 · 마리 수 · 체력을 정한다). 몸은 두목쥐와 같다.
+       coinFixed: 클로버 · 장비 코인 배율을 안 타고 coin 그대로(주인: "한 마리당 1000"). jingle: 잡히면 짤랑 + 동전(셸 — goldKills). */
+    goldrat: { emoji: '\u{1F42D}', name: '황금 쥐', hp: 300, speed: 60, radius: 24, contact: 16, xp: 40, size: 50,
+               color: '#ffc81e', coin: 1000, coinFixed: true, jingle: true, xmasOnly: true,
+               gem: 'gold', dropPct: 100 },
     // 보스 3종 — fromMin 이 없으므로 일반 링 스폰(pickSpawnType)에는 절대 섞이지 않는다.
     // 속도는 기획안의 0.8배 (설계 결정 ①).
     // xp 는 24단계부터 안 쓴다 — 보스는 gem 이 없어 보석을 안 준다(상자·코인은 그대로).
@@ -1343,6 +1358,21 @@ var CONFIG = {
   /* 💣 폭탄쥐의 도화선(29단계). 동시에 이만큼까지 탄다 — 넘치면(핵폭탄 한 방에 수십 마리 등)
      조용히 안 생긴다. 화면이 폭발로 뒤덮이지 않게 하는 상한이기도 하다. */
   bombs: { maxFuses: 12 },
+  /* 🎄 성탄 에디션(50단계 — 계획/50-성탄-1단계-명세.md). 성탄 판의 숫자는 **여기만** 고친다.
+     본편 15분의 쥐 흐름(등장 수 표 · 쥐 종류 · 쥐 체력 · 두더지 · 보스 시각)을 runSec 로 압축한다 —
+     흐름 시계 = 진짜 시간 × (mainSec ÷ runSec). 쥐 · 무기 · 레벨업은 스테이지 1(쥐 동네) 그대로.
+     spawnMult: 쥐가 나오는 빠르기에 한 번 더 곱하는 수. 압축 배율과 같으면 "빨리 감기"(주인 선택 — 7분 안에 본편 15분치 쥐).
+     king: 쥐왕(마지막 보스) 등장 조건. rule 'time' = 판이 sec 초가 되면. 조건은 World.xmasKingDue 하나가 읽는다. */
+  xmas: { runSec: 420, mainSec: 900, spawnMult: 900 / 420,
+          king: { rule: 'time', sec: 420 },
+          /* 🎄 51단계 — 황금 쥐. atSec(성탄 판 시계, 초)마다 count 마리가 화면 밖 여러 방향에서 함께 들어온다.
+             hp 는 그때마다의 최종 체력(두목쥐처럼 시간 · 스테이지 배율을 안 받는다). coin 은 한 마리 몫(배율 없음).
+             시각은 스테이지 2 두목쥐(2.5 · 7.5 · 12.5분)를 7분으로 줄인 자리, 체력은 그 두목쥐 값 — 주인이 해 보고 맞춘다. */
+          golden: { atSec: [70, 210, 350], count: 3, hp: [300, 900, 1500], coin: 1000 },
+          // 53단계: 성탄 판의 칸 수(본편은 CONFIG.level 의 4 · 4 그대로). 시작 무기도 한 칸을 쓴다.
+          slotsWeapon: 3, slotsPassive: 3,
+          // 54단계: 성탄 판에서 레벨업에 필요한 경험치 배율(본편 곡선 × 이 값, 올림). 레벨이 너무 빨리 올라서.
+          xpMult: 2 },
   /* 스테이지(25단계). stageOrder 는 훑는 고정 순서(for...in 금지).
      **스테이지 1 항목은 일부러 비워 둔다** — 값이 없으면 지금의 spawn·enemies·bosses 를
      그대로 읽는다. 스테이지 1의 숫자를 여기로 옮겨 적지 않는 이유: 옮기다 한 글자
@@ -2305,6 +2335,15 @@ function World(config, metaLevels, loadout){
   // 보스를 잡은 뒤 스폰이 완만하게 돌아오는 유예의 끝 시각(초). 0 이면 유예 없음.
   this.bossEaseUntil = 0;
   this.elapsed = 0;      // 판 시작부터의 누적 시간(초)
+  /* 🎄 50단계: 성탄 판인가 · 흐름 배율. 쥐 흐름(flowMin)만 이 배율로 빨리 간다 — 시계 · 그림 · 기록은 elapsed 그대로.
+     본편은 1 이라 elapsed / 60 × 1 이 예전 값과 비트까지 같다. reset 이 정한다. */
+  this.xmas = false;
+  this.flowMult = 1;
+  // 🎄 51단계: 황금 쥐 — 다음에 나올 무리 번호 · 잡은 수(셸이 늘어난 것을 보고 짤랑) · 마지막으로 잡힌 자리(동전이 튀는 곳)
+  this.goldIndex = 0;
+  this.goldKills = 0;
+  this.lastGoldX = 0;
+  this.lastGoldY = 0;
   this.viewHalfW = 640;    // ensureGridCovers 가 실제 화면 크기로 갱신한다
   this.viewHalfH = 400;
   this.spawnAcc = 0;
@@ -2850,7 +2889,19 @@ World.prototype.step = function(dt){
 };
 // 경과 시간에 따른 적 체력 배수. 속도·피해에는 걸지 않는다(후반이 감당 불가가 된다).
 World.prototype.hpScale = function(){
-  return 1 + (this.elapsed / 60) * this.config.spawn.hpPerMin;
+  return 1 + this.flowMin() * this.config.spawn.hpPerMin;
+};
+/* 🎄 50단계 — 쥐 흐름이 읽는 "지금 몇 분". 본편은 flowMult 1 이라 elapsed / 60 그대로(× 1 은 값을 안 바꾼다).
+   성탄 판은 mainSec ÷ runSec 배 빨리 간다(CONFIG.xmas). */
+World.prototype.flowMin = function(){
+  return this.elapsed / 60 * this.flowMult;
+};
+/* 🎄 50단계 — 성탄 판에서 쥐왕(마지막 보스)이 나올 때인가. 등장 조건을 바꿀 때는 CONFIG.xmas.king 과 여기만 고친다.
+   모르는 rule 이면 흐름 시계로 본편 시각(atMin)에 — 판이 쥐왕 없이 끝없이 가지 않게. */
+World.prototype.xmasKingDue = function(next){
+  var k = this.config.xmas.king;
+  if (k.rule === 'time') return this.elapsed >= k.sec;
+  return this.flowMin() >= next.atMin;
 };
 /* 지금 스테이지의 배율 하나. 숫자로 적혀 있으면 그 값, 아니면 1 (25단계).
    1 을 돌려주므로 부르는 쪽은 조건 없이 곱하기만 한다 — 곱하는 자리마다 "스테이지 2면"
@@ -3897,9 +3948,13 @@ World.prototype.playerStats = function(metaLevels, loadout){
 };
 
 // 판을 처음 상태로 되돌린다.
-World.prototype.reset = function(starterId, stageId){
+World.prototype.reset = function(starterId, stageId, xmas){
   // reset 은 늘 1인 판을 만든다(33단계). 협동 판이었으면 1P 묶음을 꺼내 놓고 묶음을 버린다.
   if (this.cats !== null){ this.useCat(0); this.cats = null; }
+  // 🎄 50단계: 셋째 인자가 true 일 때만 성탄 판. 기존 호출(인자 둘 이하 · 되살리기 · 협동)은 늘 본편이다.
+  this.xmas = xmas === true;
+  this.flowMult = this.xmas ? this.config.xmas.mainSec / this.config.xmas.runSec : 1;
+  this.goldIndex = 0;  this.goldKills = 0;  this.lastGoldX = 0;  this.lastGoldY = 0;   // 🎄 51단계
   this.catTurn = 0;
   this.spawnTurn = 0;
   this.down = 0;          // 34단계 — 1인 판에서는 늘 0
@@ -4201,7 +4256,7 @@ World.prototype.restore = function(s){
   this.weaponOrder.length = 0;
   var restoredWeapons = Object.create(null);
   for (i = 0; i < s.weaponOrder.length &&
-              this.weaponOrder.length < this.config.level.slotsWeapon; i++){
+              this.weaponOrder.length < this.slotLimit('weapon'); i++){
     id = s.weaponOrder[i];
     var weaponCfg = this.config.weapons[id];
     if (!weaponCfg || restoredWeapons[id]) continue;   // 없어진 무기·중복 항목은 건너뛴다
@@ -4304,6 +4359,7 @@ World.prototype.coinGain = function(typeId){
   var t = this.config.enemies[typeId];
   if (!t) return 0;
   var base = t.coin || 0;          // coin 을 빠뜨린 적이 저장을 망가뜨리지 않게
+  if (t.coinFixed) return base;    // 🎄 51단계 — 황금 쥐는 배율 없이 딱 그 값(본편 적에는 이 칸이 없다)
   var cl = this.config.passives.clover;
   // 스테이지 코인 배율은 벌 때마다 곱한다(스테이지 1은 1) — 판 도중 화면 숫자가 결과 화면과 같아야 한다.
   // 행운의 동전(26단계)도 벌 때마다 곱한다 — 없으면 ×1.
@@ -4340,6 +4396,7 @@ World.prototype.damageEnemy = function(e, amount, source){
   var kt = this.config.enemies[e.typeId];
   if (!(kt && kt.egg)) this.kills++;
   if (e.elite) this.elitesKilled++;   // 두목쥐(25단계) — 집계용
+  if (kt && kt.jingle){ this.goldKills++; this.lastGoldX = e.x; this.lastGoldY = e.y; }   // 🎄 51단계 — 황금 쥐(셸이 짤랑 · 동전)
   var gain = this.coinGain(e.typeId);
   if (this.cats !== null) gain *= this.coopCfg().coinMult;   // 36단계 — 협동 판만(1인 판은 값 그대로)
   this.coins += gain;
@@ -5361,7 +5418,10 @@ World.prototype.updateProjectiles = function(dt){
 
 // 기획안 §3.7 곡선: 10레벨까지 5 + 레벨×4, 이후 레벨×9
 World.prototype.xpToNext = function(){
-  return this.level <= 10 ? 5 + this.level * 4 : this.level * 9;
+  var need = this.level <= 10 ? 5 + this.level * 4 : this.level * 9;
+  // 54단계: 🎄 성탄 판만 — 쥐가 빨리(× spawnMult) 나와 경험치가 몰리므로 필요한 양을 늘린다. 본편은 위 값 그대로.
+  if (this.xmas) need = Math.ceil(need * this.config.xmas.xpMult);
+  return need;
 };
 
 World.prototype.checkLevelUp = function(){
@@ -5422,7 +5482,7 @@ World.prototype.rollChoicesNow = function(){
     var owned = !!wst;
     var lv = owned ? wst.level : 0;
     if (owned && lv >= cfg.weapons[id].maxLevel) continue;
-    if (!owned && this.weaponSlotsUsed() >= cfg.level.slotsWeapon) continue;
+    if (!owned && this.weaponSlotsUsed() >= this.slotLimit('weapon')) continue;
     pool.push({ kind: 'weapon', id: id, name: cfg.weapons[id].name,
                 emoji: cfg.weapons[id].emoji, level: lv + 1,
                 desc: this.weaponCardDesc(id, lv + 1) });
@@ -5433,7 +5493,7 @@ World.prototype.rollChoicesNow = function(){
     if (!cfg.passives[id]) continue;
     var plv = this.passives[id];
     if (plv >= cfg.passives[id].maxLevel) continue;
-    if (plv === 0 && this.passiveSlotsUsed() >= cfg.level.slotsPassive) continue;
+    if (plv === 0 && this.passiveSlotsUsed() >= this.slotLimit('passive')) continue;
     pool.push({ kind: 'passive', id: id, name: cfg.passives[id].name,
                 emoji: cfg.passives[id].emoji, level: plv + 1,
                 desc: this.passiveDesc(id) });
@@ -5446,7 +5506,7 @@ World.prototype.rollChoicesNow = function(){
      무기 슬롯에 빈 칸이 있는 동안 3택 중 newWeaponPicks 장을 "아직 없는 무기" 로
      채운다(가능한 만큼). 슬롯이 차면 pool 자체에 미보유 무기가 안 들어오므로
      이 블록은 저절로 꺼진다. */
-  if (this.weaponSlotsUsed() < cfg.level.slotsWeapon){
+  if (this.weaponSlotsUsed() < this.slotLimit('weapon')){
     var newIdx = [];
     for (i = 0; i < pool.length; i++)
       if (pool[i].kind === 'weapon' && !this.weapons[pool[i].id]) newIdx.push(i);
@@ -5507,6 +5567,14 @@ World.prototype.reroll = function(k){
   return this.rollChoices();
 };
 
+/* 53단계: 한 판에 들 수 있는 무기 · 패시브 칸 수. 본편 · 협동은 CONFIG.level(4 · 4) 그대로,
+   🎄 성탄 판은 CONFIG.xmas 의 값(3 · 3). kind 는 'weapon' 또는 'passive'. */
+World.prototype.slotLimit = function(kind){
+  var x = this.xmas ? this.config.xmas : null;
+  var lv = this.config.level;
+  if (kind === 'passive') return (x && typeof x.slotsPassive === 'number') ? x.slotsPassive : lv.slotsPassive;
+  return (x && typeof x.slotsWeapon === 'number') ? x.slotsWeapon : lv.slotsWeapon;
+};
 World.prototype.weaponSlotsUsed = function(){
   var n = 0, id;
   for (id in this.weapons) n++;
@@ -5576,7 +5644,7 @@ World.prototype.choiceFromKindId = function(kind, id){
     // (레벨이 어긋난 저장), 미보유인데 그새 무기 슬롯이 꽉 찼으면(다른 경로로 채워진
     // 저장) 지금 상태로는 줄 수 없는 카드다.
     if (wst && lv >= cfg.weapons[id].maxLevel) return null;
-    if (!wst && this.weaponSlotsUsed() >= cfg.level.slotsWeapon) return null;
+    if (!wst && this.weaponSlotsUsed() >= this.slotLimit('weapon')) return null;
     return { kind: 'weapon', id: id, name: cfg.weapons[id].name,
              emoji: cfg.weapons[id].emoji, level: lv + 1,
              desc: this.weaponCardDesc(id, lv + 1) };
@@ -5584,7 +5652,7 @@ World.prototype.choiceFromKindId = function(kind, id){
   if (kind === 'passive' && cfg.passives[id]){
     var plv = this.passives[id];
     if (plv >= cfg.passives[id].maxLevel) return null;
-    if (plv === 0 && this.passiveSlotsUsed() >= cfg.level.slotsPassive) return null;
+    if (plv === 0 && this.passiveSlotsUsed() >= this.slotLimit('passive')) return null;
     return { kind: 'passive', id: id, name: cfg.passives[id].name,
              emoji: cfg.passives[id].emoji, level: plv + 1,
              desc: this.passiveDesc(id) };
@@ -5659,7 +5727,9 @@ World.prototype.bossTick = function(){
   var list = this.bossList;                       // 40단계 — 스테이지 1~5는 CONFIG.bosses 그대로
   if (this.bossIndex >= list.length) return;      // 다 잡았다
   var next = list[this.bossIndex];
-  if (this.elapsed / 60 < next.atMin) return;
+  // 🎄 50단계: 성탄 판의 쥐왕(마지막 보스)은 xmasKingDue 가 정한다. 나머지 보스는 흐름 시계(flowMin — 본편은 예전과 같은 값).
+  if (this.xmas && this.bossIndex === list.length - 1){ if (!this.xmasKingDue(next)) return; }
+  else if (this.flowMin() < next.atMin) return;
   // 보스가 들어올 때 화면을 비운다. 쌓여 있던 잡졸을 그대로 두면 보스가 어디
   // 있는지도 안 보이고, 보스전이 "잡졸에 둘러싸인 채 죽는 구간"이 된다.
   var old = this.enemies.items;
@@ -5681,7 +5751,7 @@ World.prototype.bossTick = function(){
 // 지금 시점의 초당 스폰 수. 분 단위 표를 직선 보간한다.
 World.prototype.spawnRate = function(){
   var table = this.config.spawn.perMinute;
-  var minutes = this.elapsed / 60;
+  var minutes = this.flowMin();   // 🎄 50단계 — 본편은 elapsed / 60 그대로
   var rate;
   var i = Math.floor(minutes);
   if (i >= table.length - 1){
@@ -5700,6 +5770,7 @@ World.prototype.spawnRate = function(){
   }
   rate *= this.stageMult('spawnMult');   // 스테이지 2 는 쥐가 더 많다(스테이지 1은 1)
   if (this.cats !== null) rate *= this.coopCfg().spawnMult;   // 협동(33단계)만 한 번 더
+  if (this.xmas) rate *= this.config.xmas.spawnMult;           // 🎄 50단계 — 성탄 판만(빨리 감기)
   return rate / 60;
 };
 
@@ -5720,7 +5791,7 @@ World.prototype.eliteTick = function(){
   if (this.eliteIndex >= s.elites.length) return;
   if (this.boss) return;                       // 보스전 중이면 미룬다
   var next = s.elites[this.eliteIndex];
-  if (this.elapsed / 60 < next.atMin) return;
+  if (this.flowMin() < next.atMin) return;     // 🎄 50단계 — 본편은 elapsed / 60 그대로
   this.eliteIndex++;                           // 풀이 꽉 차 못 켜도 다시 시도하지 않는다(한 번 지나간 것)
   var ring = this.spawnRing();
   var ang = this.random() * Math.PI * 2;
@@ -5733,6 +5804,30 @@ World.prototype.eliteTick = function(){
   e.hp = next.hp;
   e.maxHp = next.hp;
   e.elite = true;
+};
+
+/* 🎄 51단계 — 황금 쥐. 성탄 판에서만, CONFIG.xmas.golden 의 시각마다 count 마리가 화면 밖 링에서 같은 간격의 방향으로
+   함께 들어온다(방향의 시작만 난수 한 번). 두목쥐 규칙을 따른다: 보스전 중이면 미루고, 체력은 표의 값이 최종값,
+   풀이 꽉 차 못 켠 마리는 다시 시도하지 않는다. 본편 · 협동은 첫 줄에서 돌아간다. */
+World.prototype.goldTick = function(){
+  if (!this.xmas) return;
+  if (this.benchMode || this.gameOver || this.cleared) return;
+  var g = this.config.xmas.golden;
+  if (this.goldIndex >= g.atSec.length) return;
+  if (this.boss) return;
+  if (this.elapsed < g.atSec[this.goldIndex]) return;
+  var hp = g.hp[this.goldIndex];
+  this.goldIndex++;
+  var ring = this.spawnRing();
+  var ang = this.random() * Math.PI * 2;
+  for (var i = 0; i < g.count; i++){
+    var a = ang + i * Math.PI * 2 / g.count;
+    var e = this.spawnEnemy('goldrat', this.player.x + Math.cos(a) * ring, this.player.y + Math.sin(a) * ring);
+    if (!e) continue;
+    e.hp = hp;
+    e.maxHp = hp;
+    e.elite = true;   // 두목쥐처럼 — 조준 · 미니맵이 "약간 센 애"로 본다
+  }
 };
 
 /* 시각에 따른 스폰 가중치. rampMin 동안 0 에서 weight 까지 서서히 차오른다.
@@ -5767,7 +5862,7 @@ World.prototype.spawnWeightAt = function(id, minutes){
 World.prototype.pickSpawnType = function(){
   var order = this.spawnOrder();   // 스테이지 2 는 새총쥐가 섞인 표 — 난수는 여전히 한 번
 
-  var minutes = this.elapsed / 60;
+  var minutes = this.flowMin();    // 🎄 50단계 — 본편은 elapsed / 60 그대로
   var total = 0, i;
   for (i = 0; i < order.length; i++) total += this.spawnWeightAt(order[i], minutes);
   // total<=0 이라도 난수를 한 번 소비한다 — 어느 경로로 빠지든 이 함수가 쓰는
@@ -5826,8 +5921,8 @@ World.prototype.warnTick = function(dt){
   if (this.gameOver || this.benchMode) return;
   if (this.stageCfg && this.stageCfg.noMole) return;   // 40단계 — 벌레 동네엔 두더지가 없다(난수를 뽑기 전에 돌아간다)
   var t = this.config.enemies.mole;
-  if (this.elapsed / 60 < t.fromMin) return;
-  this.warnAcc += dt * t.perSec;
+  if (this.flowMin() < t.fromMin) return;          // 🎄 50단계 — 본편은 elapsed / 60 그대로
+  this.warnAcc += dt * t.perSec * (this.xmas ? this.config.xmas.spawnMult : 1);   // 🎄 성탄 판만 빨리 감기
   var guard = 0;
   while (this.warnAcc >= 1 && guard++ < 100){
     this.warnAcc -= 1;
@@ -6188,6 +6283,7 @@ World.prototype.update = function(dt){
   this.recycleFarEnemies();
   this.bossTick();
   this.eliteTick();         // 두목쥐 — 보스가 방금 죽었는지 본 다음이어야 "보스전 중이면 미룬다" 가 맞다
+  this.goldTick();          // 🎄 51단계 — 황금 쥐(성탄 판만. 본편은 곧장 돌아간다 — 난수를 안 뽑는다)
   this.spawnTick(dt);
   this.warnTick(dt);
   this.updateWarns(dt);
@@ -7995,6 +8091,9 @@ var ENEMY_ART = {
   slinger: { sprite: 'rat', tint: { b:'#a04a4a', l:'#d08a8a' }, flip: true },
   // 두목쥐: 뚱쥐를 금빛으로(크기는 CONFIG.size 50 이 키운다). 금색 별 보석과 짝이다.
   brute:   { sprite: 'fat', tint: { b:'#d9a520', l:'#f3d27a' }, flip: true },
+  /* 🎄 51단계 — 황금 쥐: 두목쥐 몸을 더 밝은 금색으로(시안 라). 별빛 · 후광은 셸이 따로 얹는다.
+     late: 게임을 열 때 굽지 않는다(굽는 차례가 바뀌면 35단계 지문이 바뀐다) — 성탄 판을 준비할 때(prepareXmasArt) 판 밖에서 굽는다. */
+  goldrat: { sprite: 'fat', tint: { D:'#7a4e08', b:'#ffc81e', l:'#fff4b0', P:'#ffb0a0', K:'#3a2006' }, flip: true, late: true },
   // 29단계 — 스테이지 3 전용 폭탄쥐: 시궁쥐를 주황으로. 처음엔 까맣게(#3a3a3a) 했는데 스테이지 3의
   // 어두운 붉은 바닥에 묻혀 안 보였다(화면 확인). 폭발 잔상(주황)과 같은 계열이다. 등의 불은 셸이 따로 깜빡인다.
   bomber:  { sprite: 'rat', tint: { b:'#e8622a', l:'#ffb070' }, flip: true },
@@ -8035,7 +8134,8 @@ var ENEMY_ART = {
 var ENEMY_IDS = ['mouse','rat','fat','mole','slinger','brute','bomber','king1','king2','king3',
                  'roach','mosquito','egg','goldroach','bigroach','bigmosq','queen',   // 40단계 — 벌레 동네
                  'pigeon','crow','whitepigeon','bigpigeon','oneeyecrow','crowking',   // 41단계 — 새 동네
-                 'puppy','bulldog','golddog','bigbulldog','hound','bigdog'];   // 42단계 — 개 동네
+                 'puppy','bulldog','golddog','bigbulldog','hound','bigdog',   // 42단계 — 개 동네
+                 'goldrat'];   // 51단계 — 🎄 황금 쥐. 맨 끝에 둔다: 앞에 끼우면 그 뒤 그림을 굽는 차례가 밀려 35단계 지문(그리기 기록)이 바뀐다
 
 /* PAL_MOB 에 tint 를 덮어쓴 새 팔레트를 만든다.
    원본을 그대로 돌려주면 호출한 쪽이 더럽힐 수 있으므로 늘 새로 만든다. */
@@ -8327,7 +8427,8 @@ var Save = (function(){
              achievements: [],   // 달성한 도전과제 id (23단계)
              mastered: [],       // 만렙을 찍어 본 무기 id (23단계)
              // 26단계 — 가지 단계 · 가진/입은 장비 · 뽑은 횟수와 천장. 빈 모양은 core 가 만든다.
-             tree: lo.tree, gear: lo.gear, gacha: lo.gacha };
+             tree: lo.tree, gear: lo.gear, gacha: lo.gacha,
+             xmasBest: { sec: 0, level: 0, clears: 0 } };   // 🎄 50단계 — 성탄 판의 최고 기록(본편 best 와 따로)
     // 25단계 — 스테이지 2부터의 최고 기록은 스테이지마다 따로 센다(스테이지 1 기록 best 는 그 자리 그대로).
     for (var i = 1; i < CONFIG.stageOrder.length; i++)
       f[bestKey(CONFIG.stageOrder[i])] = { sec: 0, level: 0, clears: 0 };
@@ -8367,6 +8468,11 @@ var Save = (function(){
         if (!ob || typeof ob !== 'object') continue;
         for (var b2 = 0; b2 < BEST_KEYS.length; b2++)
           f[bk][BEST_KEYS[b2]] = safeStoredInt(ob[BEST_KEYS[b2]], Number.MAX_SAFE_INTEGER || 9007199254740991);
+      }
+      // 🎄 50단계: 성탄 기록. 50단계 이전 저장에는 칸이 없다 — fresh() 의 0 그대로(옛 저장이 안 깨진다).
+      if (o.xmasBest && typeof o.xmasBest === 'object'){
+        for (var xb = 0; xb < BEST_KEYS.length; xb++)
+          f.xmasBest[BEST_KEYS[xb]] = safeStoredInt(o.xmasBest[BEST_KEYS[xb]], Number.MAX_SAFE_INTEGER || 9007199254740991);
       }
       // 잠긴 스테이지를 고른 채로 저장돼 있으면 1로 되돌린다(검증은 core 의 순수 함수가 한다).
       f.stage = normalizeStagePick(o.stage, clearsList(f));
@@ -8412,6 +8518,15 @@ var Save = (function(){
       if (cleared) b.clears++;
       write();
     },
+    // 🎄 50단계: 성탄 판의 기록 — recordRun 과 같은 규칙인데 칸만 xmasBest(본편 기록 · 스테이지 열림과 안 섞인다).
+    recordXmas: function(sec, level, cleared){
+      var b = this.xmasBest();
+      if (sec > b.sec) b.sec = sec;
+      if (level > b.level) b.level = level;
+      if (cleared) b.clears++;
+      write();
+    },
+    xmasBest: function(){ return this.get().xmasBest; },
     // 스테이지별 최고 기록(25단계). 모르는 번호는 스테이지 1 — 기존 호출(인자 없음)과 같다.
     bestOf: function(stage){
       var d = this.get();
@@ -8596,6 +8711,9 @@ var startLoadout = Save.loadout();
 var coopForceCard = /(?:^|[?&])coop=1(?:&|$)/.test((window.location && window.location.search) || '');
 var coopMode = false;
 var coopStage = 1;
+/* 🎄 50단계: 성탄 에디션 판인가. 시작 화면의 "성탄 에디션" 카드 → true, "시작하기" · "둘이서" → false.
+   결과 화면의 "다시 하기" 는 그 판의 방식을 잇는다(coopMode 와 같은 규칙). 성탄 판은 코인과 성탄 기록(Save.recordXmas)만 남긴다. */
+var xmasMode = false;
 /* "둘이서" 카드를 보일까. 키보드 하나를 둘이 쓰는 판이라 키보드가 있는 넓은 화면에서만 —
    터치가 없고(maxTouchPoints 0 — 없는 브라우저도 0) · 마우스를 쓰고(pointer: fine) · 창 폭 900 이상. forced 면 조건 없이. */
 function coopCardVisible(maxTouchPoints, pointerFine, innerWidth, forced){
@@ -8735,7 +8853,7 @@ function groundPhase(elapsed){
 
 function drawBackground(camX, camY){
   if (!GROUND_PATTERN.length){ drawBackgroundFallback(camX, camY); return; }
-  var ph = groundPhase(world.elapsed);
+  var ph = groundPhase(world.elapsed * world.flowMult);   // 🎄 50단계 — 성탄 판은 흐름 시계로(보스 시각과 맞게). 본편은 × 1
   /* 스테이지 2는 차가운 보랏빛 바닥(25단계). 시간대 경계(groundPhase)는 스테이지 1과 같다.
      굽기에 실패했거나 벌 수가 다르면 스테이지 1 바닥으로 떨어진다 — 화면이 비는 것보다 낫다. */
   var pats = GROUND_PATTERN, decors = DECOR_BAKED;
@@ -8792,6 +8910,46 @@ function healPopImage(){
   }
   return healPopImg;
 }
+/* 51단계: 🎄 성탄 판의 황금 쥐 — 반짝이 별 · 금빛 후광 · 동전 · "+1000" 도 처음 쓸 때 한 번 굽는다
+   (시작할 때 구우면 35단계 지문이 바뀐다). 성탄 판을 시작할 때 prepareXmasArt() 가 미리 부른다. */
+var GOLD_POP_SEC = 1.2;
+var goldShownAt = -1, goldShownX = 0, goldShownY = 0;   // 황금 쥐가 죽은 판 시각·자리. pollSoundTriggers 가 적는다
+var goldStarImg = null, goldGlowImg = null, goldCoinImg = null, goldPopImg = null;
+function goldStarImage(){
+  if (!goldStarImg) goldStarImg = bakeFrame(['..y..', '..Y..', 'yYWYy', '..Y..', '..y..'], { y:'#ffd24a', Y:'#fff1a0', W:'#ffffff' });
+  return goldStarImg;
+}
+function goldCoinImage(){
+  if (!goldCoinImg) goldCoinImg = bakeFrame(['.DDD.', 'DbbbD', 'DblbD', 'DbbbD', '.DDD.'], { D:'#7a4e08', b:'#ffc81e', l:'#fff4b0' });
+  return goldCoinImg;
+}
+function goldGlowImage(){
+  if (!goldGlowImg){
+    var c = document.createElement('canvas'); c.width = c.height = 96;
+    var x = c.getContext('2d');
+    var g = x.createRadialGradient(48, 48, 0, 48, 48, 48);
+    g.addColorStop(0, 'rgba(255,214,80,0.75)'); g.addColorStop(0.55, 'rgba(255,190,40,0.25)'); g.addColorStop(1, 'rgba(255,190,40,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 96, 96);
+    goldGlowImg = c;
+  }
+  return goldGlowImg;
+}
+function goldPopImage(){
+  if (!goldPopImg){
+    var c = document.createElement('canvas'); c.width = 120; c.height = 44;
+    var x = c.getContext('2d');
+    var s = '+' + CONFIG.xmas.golden.coin;
+    x.font = 'bold 32px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.lineWidth = 7; x.strokeStyle = '#3a2006'; x.strokeText(s, 60, 23);
+    x.fillStyle = '#ffd24a'; x.fillText(s, 60, 23);
+    goldPopImg = c;
+  }
+  return goldPopImg;
+}
+// 동전 8개가 튀는 방향 — 시작할 때 숫자만 만든다(캔버스가 아니라 지문과 상관없다)
+var GOLD_COIN_VX = [], GOLD_COIN_VY = [];
+(function(){ for (var i = 0; i < 8; i++){ var a = i / 8 * Math.PI * 2; GOLD_COIN_VX.push(Math.cos(a) * 90); GOLD_COIN_VY.push(Math.sin(a) * 70 - 110); } })();
+function prepareXmasArt(){ enemyBaked('goldrat'); goldStarImage(); goldGlowImage(); goldCoinImage(); goldPopImage(); }
 /* 별 모양 보석의 꼭짓점(바깥 5 · 안쪽 5, 반지름 1 기준). render() 마다 삼각함수를 다시
    돌리지 않게 시작할 때 한 번만 만든다. 위쪽 꼭짓점부터 시계 방향. */
 var STAR_X = [], STAR_Y = [];
@@ -9807,6 +9965,21 @@ function renderView(camX, camY){
     ctx.drawImage(hpImg, world.lastHealX - camX - 22, world.lastHealY - camY - 34 - hk * 24, 44, 22);
     ctx.globalAlpha = 1;
   }
+  // 🎄 51단계: 황금 쥐가 죽은 자리 — 동전 8개가 튀어 떨어지고 "+1000" 이 떠오른다(GOLD_POP_SEC 동안)
+  if (goldShownAt >= 0 && world.elapsed - goldShownAt < GOLD_POP_SEC && world.elapsed >= goldShownAt){
+    var gt = world.elapsed - goldShownAt, gk = gt / GOLD_POP_SEC;
+    var gsx = goldShownX - camX, gsy = goldShownY - camY;
+    if (gt < 0.9){
+      var cImg = goldCoinImage();
+      ctx.globalAlpha = gt < 0.6 ? 1 : (0.9 - gt) / 0.3;
+      for (var gi = 0; gi < 8; gi++){
+        ctx.drawImage(cImg, gsx + GOLD_COIN_VX[gi] * gt - 6, gsy + GOLD_COIN_VY[gi] * gt + 130 * gt * gt - 6, 12, 12);
+      }
+    }
+    ctx.globalAlpha = 1 - gk * gk;
+    ctx.drawImage(goldPopImage(), gsx - 36, gsy - 44 - gt * 30, 72, 26);
+    ctx.globalAlpha = 1;
+  }
 
   /* 🎁 보스 상자 — 보스를 잡은 직후는 화면이 거의 비어 있어서, 가만히 놓인 그림
      하나는 배경 장식으로 보고 지나치기 쉽다. 위아래로 떠오르게 하고 뒤에서
@@ -10070,6 +10243,16 @@ function renderView(camX, camY){
         dw *= ls; dh *= ls;
       }
       var dx0 = sx + wob, dy0 = sy - lift;
+      // 🎄 51단계: 황금 쥐 — 몸 밑에 금빛 후광이 숨 쉬듯 커졌다 작아진다(게임 시계 · stamp 로만 움직인다)
+      var goldSeed = 0;
+      if (etype.jingle){
+        goldSeed = (e.stamp % 7) * 0.9;
+        var gPulse = 0.55 + 0.45 * Math.sin(world.elapsed * 3 + goldSeed * 2);
+        var gSz = dw * (1.5 + 0.15 * gPulse);
+        ctx.globalAlpha = 0.45 + 0.4 * gPulse;
+        ctx.drawImage(goldGlowImage(), dx0 - gSz / 2, dy0 + 6 - gSz / 2, gSz, gSz);
+        ctx.globalAlpha = 1;
+      }
       // 41단계: 비둘기는 날아가는 쪽(mvDx)을 본다 — 고양이를 지나친 뒤 꼬리부터 날지 않게(검수 지적)
       if (spec.flip && ((e.mvKind === 3 || (e.mvKind === 5 && (e.mvState === 1 || e.mvState === 2))) ? e.mvDx < 0 : e.x > faceX)){
         // 고양이보다 오른쪽에 있으면 뒤집어서 고양이 쪽을 보게 한다.
@@ -10081,6 +10264,18 @@ function renderView(camX, camY){
         ctx.restore();
       } else {
         ctx.drawImage(img, dx0 - dw / 2, dy0 - dh / 2, dw, dh);
+      }
+      // 🎄 51단계: 황금 쥐 둘레에 별 넷이 번갈아 반짝인다
+      if (etype.jingle){
+        var stImg = goldStarImage();
+        for (var sk = 0; sk < 4; sk++){
+          var sph = (world.elapsed * 1.6 + sk * 0.25 + goldSeed * 0.37) % 1;
+          if (sph >= 0.45) continue;
+          var ssz = 10 * Math.sin(sph / 0.45 * Math.PI);
+          if (ssz < 1) continue;
+          var sang = sk * 1.9 + goldSeed, srad = dw * 0.55;
+          ctx.drawImage(stImg, dx0 + Math.cos(sang) * srad - ssz / 2, dy0 + Math.sin(sang) * srad * 0.8 - ssz / 2, ssz, ssz);
+        }
       }
       /* 💣 폭탄쥐가 등에 진 폭탄(29단계) — 흰 테두리의 까만 공 + 깜빡이는 노란 불꽃.
          처음엔 3px 불 한 점이었는데 사용자가 "구분이 안 된다"고 했다. 색만으로는 쥐떼 속에서 안 읽혀
@@ -10332,7 +10527,7 @@ function drawHud(){
   // 스테이지 2 판에만 앞에 S2 를 붙인다(25단계). 스테이지 1 글자 줄은 예전 그대로다.
   // 28단계: 스테이지 3 판은 S3. 30단계: 번호를 그대로 붙인다(S4 · S5).
   // 49단계: 화면 번호(stageNo) — 개(속 8) 판은 S7, 새(속 7) 판은 S8.
-  var hudLine = (world.stage >= 2 ? 'S' + stageNo(world.stage) + ' ' : '') +
+  var hudLine = (world.xmas ? '\u{1F384} ' : world.stage >= 2 ? 'S' + stageNo(world.stage) + ' ' : '') +   // 🎄 50단계 — 성탄 판 표시
                'Lv.' + world.level + '   ' + mm + ':' + (ss < 10 ? '0' : '') + ss +
                // 40단계: 벌레 동네에서는 "잡은 벌레", 41단계: 새 동네에서는 "잡은 새"(1~5는 예전 그대로 "잡은 쥐")
                '   ' + TF(world.stage === 6 ? '잡은 벌레 {n}' : world.stage === 7 ? '잡은 새 {n}' : world.stage === 8 ? '잡은 개 {n}' : '잡은 쥐 {n}', { n: world.kills }) +
@@ -11071,6 +11266,16 @@ var Sound = (function(){
       tone(520, 720, 0.07, 'triangle', 0.16);
       setTimeout(function(){ tone(760, 1040, 0.10, 'triangle', 0.16); }, 70);
     },
+    /* 🎄 황금 쥐를 잡았다(51단계) — 동전이 쏟아지는 짤랑(시안 "짤랑 B"). 높은 음 다섯이 55ms 씩
+       빠르게 튀고, 끝에 낮은 "땡" 하나로 마무리한다. */
+    coin: function(){
+      var fs = [2349, 2637, 2093, 2794, 3136];
+      tone(fs[0], fs[0] * 0.97, 0.09, 'square', 0.07);
+      for (var ci = 1; ci < fs.length; ci++){
+        (function(f, ms){ setTimeout(function(){ tone(f, f * 0.97, 0.09, 'square', 0.07); }, ms); })(fs[ci], ci * 55);
+      }
+      setTimeout(function(){ tone(1568, 1568, 0.35, 'triangle', 0.12); }, 300);
+    },
     /* 진화 — 한 판에 많아야 두 번뿐인 순간이다. 레벨업(0.12~0.14)보다 확실히 크고
        길어야 "방금 다른 일이 일어났다" 가 귀로 구분된다.
        낮은 굉음을 깔고 그 위로 5음을 올린다. 음끼리 110ms 씩 어긋나게 둬서
@@ -11186,7 +11391,7 @@ var stageJustUnlocked = false;
 
 /* 기록을 받는 서버. 게임과 분리돼 있어서, 이 주소가 죽어도 게임은 멀쩡하다. */
 var RECORD_URL = 'https://nyang-api.sayingfuture.workers.dev/api/run';
-var GAME_VERSION = '0ea773d5';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
+var GAME_VERSION = '54d33493d';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
 // GAME_VERSION 은 IIFE 안에서 선언돼 콘솔에서 안 보인다. 배포가 반영됐는지
 // 확인할 유일한 방법이 "콘솔에서 버전 읽기"라서, window 에 따로 붙여둔다.
 window.게임버전 = GAME_VERSION;
@@ -11598,6 +11803,7 @@ var isPauseScreen = false;   // 지금 오버레이가 일시정지 화면인가
    아직 아무것도 안 한 빈 판이라, 저장해 둔 진행을 빈 판으로 덮어써 날려버린다. */
 function saveRun(force){
   if (world.cats) return;   // 33단계: 협동 판은 이어하기를 안 남긴다(저장된 1인 판도 건드리지 않는다)
+  if (world.xmas) return;   // 🎄 50단계: 성탄 판도 이어하기를 안 남긴다(본편 기록과 안 섞이게 — 명세 4절 ②)
   if (world.gameOver || world.cleared || world.benchMode || runTainted) return;
   if (pendingRun) return;
   // 막 시작한 판은 저장하지 않는다. 안 그러면 게임을 열자마자 나갈 때마다
@@ -11618,8 +11824,9 @@ function renderPauseCards(){
   if (pauseConfirmRestart){
     /* 되묻는다. 한 번 누르면 판이 사라지는 일에 확인을 안 두면, 폰에서 도감을
        누르려다 스치는 것만으로 15분짜리 판이 날아간다.
-       ⚠️ 모은 코인이 사라진다는 것도 **여기서 말한다.** 안 알려주면 "버그로 코인을
-          잃었다" 가 된다. 코인을 넣어 주지 않는 이유는 아래 처음부터 카드에 적었다. */
+       ⚠️ 받는 코인이 절반이라는 것도 **여기서 말한다.** 안 알려주면 "버그로 코인을
+          잃었다" 가 된다. 52단계(2026-12-06): 예전엔 하나도 안 줬다("1분 하고 다시 시작"을 되풀이하는
+          지름길이 될까 봐). 주인이 "야박하다"고 해서 절반을 준다 — 죽으면 전부 받으므로 절반은 새 지름길이 아니다. */
     overlayStat.innerHTML = '<b>' + T('이번 판을 버리고 처음부터 할까요?') + '</b>' +
       '<br><small>' + TF('{m}분 {s}초 · Lv.{lv} 까지 온 판입니다.',
                          { m: m, s: (s < 10 ? '0' : '') + s, lv: world.level }) + '</small>';
@@ -11630,9 +11837,11 @@ function renderPauseCards(){
     appendCard('<div class="ico">\u{1F504}</div>' +
                '<div class="nm">' + T('네, 처음부터') + '</div>' +
                '<div class="ds">' +
-               TF('이번 판은 사라집니다<br>모은 코인 {n}개도 안 들어옵니다<br>시작 화면으로 갑니다',
-                  { n: world.coins }) + '</div>',
+               TF('이번 판은 사라집니다<br>모은 코인 {n}개 중 절반 {h}개만 받습니다<br>시작 화면으로 갑니다',
+                  { n: world.coins, h: quitCoins(world.coins) }) + '</div>',
                function(){
+                 // 52단계: 그만두면 모은 코인의 절반(소수점 버림). 기록 · 도전과제 · 기록 서버는 안 남긴다.
+                 if (!runBanked) Save.addCoins(quitCoins(world.coins));
                  새판준비();               // 이 판을 버린다(화면은 아래에서 정한다)
                  isPauseScreen = false;
                  pauseConfirmRestart = false;
@@ -11654,7 +11863,8 @@ function renderPauseCards(){
     // 33단계: 협동 판은 이어하기를 안 남기므로 "다음에 이어집니다" 를 말하지 않는다
     // 34단계: 대신 "지금 나가면 코인을 못 받는다" 를 말한다(코인은 판이 끝나야 들어온다)
     // 36단계: 협동은 카드 키도 한 줄
-    '<br><small>' + (world.cats ? T('지금 나가면 이 판의 코인을 못 받습니다') + '<br>' + T('카드: 1P A · D · 스페이스 / 2P ← · → · 엔터') : T('지금 나가셔도 됩니다. 다음에 열면 여기서부터 이어집니다.')) + '</small>';
+    // 52단계: 협동 · 🎄 성탄 판은 이어하기가 없다 — "창을 닫으면 사라진다 · 처음부터로 끝내면 코인 절반"
+    '<br><small>' + (world.cats ? T('창을 닫으면 이 판은 사라집니다 · 처음부터로 끝내면 코인 절반') + '<br>' + T('카드: 1P A · D · 스페이스 / 2P ← · → · 엔터') : world.xmas ? T('창을 닫으면 이 판은 사라집니다 · 처음부터로 끝내면 코인 절반') : T('지금 나가셔도 됩니다. 다음에 열면 여기서부터 이어집니다.')) + '</small>';
   appendCard('<div class="ico">\u{1F4D6}</div>' +
              '<div class="nm">' + T('도감') + '</div>' +
              '<div class="ds">' + T('무기 · 적 · 내 스펙') + '</div>',
@@ -11854,12 +12064,21 @@ function checkAchievements(cleared){
 }
 
 // 판의 결과를 저장소에 반영한다. 한 판에 한 번만.
+/* 52단계: 판을 도중에 그만둘 때 받는 코인 — 모은 코인의 절반(소수점 버림). */
+function quitCoins(n){ return (typeof n === 'number' && isFinite(n) && n > 0) ? Math.floor(n / 2) : 0; }
 function bankRun(cleared){
   if (runBanked) return;
   runBanked = true;
   // 34단계: 협동 판은 코인만 받는다(소수점 버림 — Save.addCoins). 최고 기록 · 스테이지 열림 · 고른 스테이지 ·
   // 기록 전송 · 도전과제 · 이어하기(저장된 1인 판도 그대로 둔다)는 33단계처럼 건드리지 않는다.
   if (world.cats){ Save.addCoins(world.coins); return; }
+  /* 🎄 50단계: 성탄 판은 코인(본편과 같은 지갑) + 성탄 전용 최고 기록만. 스테이지 기록 · 스테이지 열림 · 고른 스테이지 ·
+     기록 전송 · 도전과제 · 이어하기는 건드리지 않는다(명세 4절 ②). 치트 판은 기록을 안 남긴다(본편과 같은 규칙). */
+  if (world.xmas){
+    Save.addCoins(world.coins);
+    if (!runTainted) Save.recordXmas(Math.floor(world.elapsed), world.level, cleared);
+    return;
+  }
   RunSave.clear();                   // 끝난 판은 이어할 것이 없다
   Save.addCoins(world.coins);
   // 깨기 전에 잠겨 있던 스테이지들(stageOrder 순서, 스테이지 1은 늘 열려 있어 뺀다).
@@ -11883,7 +12102,7 @@ function bankRun(cleared){
 
 // 결과 화면 아래에 붙는 최고 기록 줄
 function bestLine(){
-  var b = Save.bestOf(world.stage);   // 그 판의 스테이지 기록(25단계)
+  var b = world.xmas ? Save.xmasBest() : Save.bestOf(world.stage);   // 그 판의 스테이지 기록(25단계) · 🎄 성탄 판은 성탄 기록(50단계)
   if (!b.sec) return '';
   var bm = Math.floor(b.sec / 60), bs = b.sec % 60;
   return '<br><small>' +
@@ -11950,6 +12169,7 @@ function achievementsLineHtml(ids){
    예전 글자 그대로다. 스테이지 2가 이번 판으로 처음 열렸으면 그 안내도 여기 붙는다. */
 function stageResultHtml(){
   var out = '';
+  if (world.xmas) out += '<small>\u{1F384} ' + T('성탄 에디션') + '</small><br>';   // 🎄 50단계(성탄 판은 스테이지 1이라 아래 줄은 안 붙는다)
   // 28단계: 스테이지 2 이상이면 이름을 붙인다(스테이지 1은 여전히 아무것도 안 붙는다).
   if (world.stage >= 2 && CONFIG.stages[world.stage])
     out += '<small>' + escapeHtml(CONFIG.stages[world.stage].name) + '</small><br>';
@@ -12015,7 +12235,8 @@ function lastBossArgs(sid, o){
 function shareText(w, cleared){
   var total = Math.floor(w.elapsed), mm = Math.floor(total / 60), ss = total % 60;
   var t = TF('{m}분 {s}초', { m: mm, s: (ss < 10 ? '0' : '') + ss });
-  var st = CONFIG.stages[w.stage] ? CONFIG.stages[w.stage].name : '';
+  var st = w.xmas ? '\u{1F384} ' + T('성탄 에디션')   // 🎄 50단계
+         : CONFIG.stages[w.stage] ? CONFIG.stages[w.stage].name : '';
   var lines = ['\u{1F431} ' + T('냥서바이버') + (st ? ' · ' + st : '') + (w.cats ? T(' · 둘이서') : '')];
   var sid = w.stage;   // 44단계 — 6 벌레 · 7 새 · 8 개(1~5는 예전 글 그대로)
   lines.push(cleared ? (sid >= 6 && sid <= 8 ? TF('👑 {t} 만에 {b}{j} 물리쳤다!', lastBossArgs(sid, { t: t }))
@@ -12090,6 +12311,19 @@ function stageUnlockedText(sid){
 function resultStageCard(){
   cardsEl.innerHTML = '';
   cardsEl.style.display = 'flex';
+  // 🎄 50단계: 성탄 판의 결과 화면에는 고를 스테이지가 없다 — 같은 자리에 "시작 화면" 카드(홈으로와 같은 수법).
+  if (xmasMode){
+    appendCard('<div class="ico">\u{1F3E0}</div>' +
+               '<div class="nm">' + T('시작 화면') + '</div>' +
+               '<div class="ds">' + T('본편 · 성탄 에디션 고르기') + '</div>',
+               function(){
+                 새판준비();
+                 paused = true;
+                 wasIdle = false;
+                 showStartScreen();
+               }, false);
+    return;
+  }
   appendCard('<div class="ico">\u{1F5FA}\u{FE0F}</div>' +
              '<div class="nm">' + T('스테이지 고르기') + '</div>' +
              '<div class="ds">' + T('다른 스테이지로 바꾸기') + '</div>',
@@ -12436,7 +12670,9 @@ function codexEnemies(){
   var 적들 = [];
   for (var ok = 0; ok < 적줄.length; ok++) 적들.push(적줄[ok].id);
   var 지난동네 = 0;   // 42단계 — 동네(6~8)가 바뀔 때 소제목을 한 번
+  var 성탄쥐 = [];     // 🎄 51단계 — 성탄 판에만 나오는 쥐는 맨 아래 따로
   for (var i = 0; i < 적들.length; i++){
+    if (CONFIG.enemies[적들[i]].xmasOnly){ 성탄쥐.push(적들[i]); continue; }
     var e = world.enemyInfo(적들[i]);
     var 동네 = e.stageOnly && CONFIG.stages[e.stageOnly] && CONFIG.stages[e.stageOnly].town ? e.stageOnly : 0;
     if (동네 && 동네 !== 지난동네){
@@ -12492,6 +12728,17 @@ function codexEnemies(){
         TF('{kind} · 경험치 {xp} · {pct}%', { kind: T(GEM_KIND_NAME[e.gem] || e.gem), xp: e.xp, pct: e.dropPct })
       : T('없음'));
   }
+  // 🎄 51단계: 황금 쥐 — 성탄 판에만. 숫자는 CONFIG.xmas.golden 에서 읽는다.
+  if (!성탄쥐.length) return;
+  var xg = CONFIG.xmas.golden, xe = CONFIG.enemies[성탄쥐[0]], xt = [];
+  for (var xi = 0; xi < xg.atSec.length; xi++) xt.push(Math.floor(xg.atSec[xi] / 60) + ':' + ('0' + (xg.atSec[xi] % 60)).slice(-2));
+  codexSection('\u{1F384} ' + T('성탄 에디션'));
+  codexSectionIco(enemyIcon(성탄쥐[0]), xe.emoji, xe.name, '');
+  codexRow(T('등장'), TF('{t}에 {n}마리씩', { t: xt.join(' · '), n: xg.count }));
+  codexRow(T('체력'), xg.hp.join(' · '));
+  codexRow(T('공격력'), String(xe.contact));
+  codexRow(T('이동 속도'), String(xe.speed));
+  codexRow(T('코인'), TF('한 마리에 {n}', { n: xg.coin }));
 }
 /* 42단계 — 도감의 보스 공격 한 줄(벌레 · 새 · 개 동네의 보스). 숫자는 CONFIG 의 그 값이다. */
 function bossAttackText(a){
@@ -12608,7 +12855,7 @@ function codexMe(){
    '나' 탭의 "이번 판 패시브" 와 역할이 다르다: 그건 지금 내 것, 이건 목록 전체다. */
 function codexPassives(){
   codexNote(TF('레벨업 카드로 얻습니다. 한 판에 <b>{n}칸</b>까지 들고 갈 수 있습니다.',
-               { n: CONFIG.level.slotsPassive }));
+               { n: world ? world.slotLimit('passive') : CONFIG.level.slotsPassive }));   // 53단계: 🎄 성탄 판은 3
   for (var i = 0; i < PASSIVE_IDS.length; i++){
     var id = PASSIVE_IDS[i];
     var pc = CONFIG.passives[id];
@@ -13139,15 +13386,18 @@ function 새판준비(){
   rebakePlayerCat(lo.gear.equipped);  // 27단계: 겉모습도 능력치와 같은 객체에서 굽는다
   // 33단계: 협동이면 둘이서(resetCoop). 스테이지는 협동에서 고른 것(coopStage) — Save 에 안 쓴다.
   if (coopMode) world.resetCoop(Save.starter(), coopStage);
+  else if (xmasMode) world.reset(Save.starter(), 1, true);   // 🎄 50단계: 성탄 판 — 쥐 동네(스테이지 1)의 쥐 · 흐름만 빠르게
   else world.reset(Save.starter(), Save.stage());   // 상점에서 방금 장착했을 수도 있는 시작 무기와
                                                     // 마지막에 고른 스테이지(25단계)를 반영
   world.setLootSeed((Math.random() * 0x7fffffff) | 0);   // 판마다 다른 보석 운 (첫 reset 옆 주석)
   prepareStageArt(world.stage);   // 40단계 — 벌레 동네의 바닥 · 그림을 판 밖에서 굽는다
+  if (world.xmas) prepareXmasArt();   // 🎄 51단계 — 황금 쥐 · 반짝이를 판 밖에서 굽는다
   syncSoundTrackers();   // 새 판은 딜량 0·보스 없음 — 이전 판 값이 남아있지 않게 동기화
   catLastX = null;   // 이전 판 좌표가 남아있으면 안 되므로 리셋할 때마다 걸음 추적을 함께 비운다
   catLastX2 = null;  // 33단계: 2P 걸음도
   // 새 판을 시작하니 옛 저장은 버린다. 협동은 저장된 1인 판 이어하기를 건드리지 않는다(33단계).
-  if (!coopMode) RunSave.clear();
+  // 🎄 50단계: 성탄 판도 협동처럼 이어하기를 안 남기므로 저장된 본편 판을 지우지 않는다.
+  if (!coopMode && !xmasMode) RunSave.clear();
   runBanked = false;
   runTainted = false;
   runResumed = false;                // 새 판이다(32단계)
@@ -13214,6 +13464,7 @@ var lastDmgTotal = 0;
 var lastBossAlive = false;
 var lastBoxesTaken = 0;   // 🎁 상자를 먹은 횟수 — 늘어난 프레임에 소리를 낸다
 var lastMagnetsTaken = 0;   // 🧲 자석을 먹은 횟수 — 같은 방식
+var lastGoldKills = 0;      // 🎄 51단계: 황금 쥐를 잡은 수 — 늘면 짤랑 소리
 var lastHealItemsTaken = 0; // 🍙 주먹밥을 먹은 횟수(39단계) — 같은 방식
 var lastRevivesUsed = 0;    // 💫 아홉 목숨을 쓴 횟수(26단계) — 같은 방식
 var lastBombsExploded = 0;  // 💣 터진 도화선 수(29단계) — 같은 방식
@@ -13233,6 +13484,8 @@ function syncSoundTrackers(){
   lastMagnetsTaken = world.magnetsTaken;   // 🧲 상자와 같은 이유로 같이 맞춘다
   lastHealItemsTaken = world.healItemsTaken;   // 🍙 39단계 — 같은 이유
   healShownAt = -1;
+  lastGoldKills = world.goldKills;   // 🎄 51단계 — 같은 이유
+  goldShownAt = -1;
   // 💫 같은 이유 — 이어받은 판의 부활을 "방금" 으로 착각하지 않게. 34단계: 협동은 아홉 목숨이 고양이마다라 두 묶음의 합
   lastRevivesUsed = world.cats ? world.cats[0].revivesUsed + world.cats[1].revivesUsed : world.revivesUsed;
   lastBombsExploded = world.bombsExploded; // 💣 같은 이유
@@ -13265,6 +13518,10 @@ function pollSoundTriggers(now){
   // 🍙 주먹밥을 먹었다(39단계). 새 소리 없이 상자 소리를 쓰고, 주운 자리에 "+20" 을 띄운다.
   if (world.healItemsTaken > lastHealItemsTaken){ Sound.boxPick(); healShownAt = world.elapsed; }
   lastHealItemsTaken = world.healItemsTaken;
+
+  // 🎄 황금 쥐를 잡았다(51단계). 짤랑 소리 + 죽은 자리에 동전이 쏟아지고 "+1000" 이 뜬다.
+  if (world.goldKills > lastGoldKills){ Sound.coin(); goldShownAt = world.elapsed; goldShownX = world.lastGoldX; goldShownY = world.lastGoldY; }
+  lastGoldKills = world.goldKills;
 
   // 💫 아홉 목숨으로 일어났다(26단계). 새 소리 없이 상자 소리를 쓰고, HUD 가 무적 동안 문구를 띄운다.
   // 34단계: 협동은 두 묶음의 합(World 칸은 1P 것뿐이라 2P 가 써도 안 늘어난다)
@@ -13489,6 +13746,7 @@ function showStagePick(coop){
     return el;
   }
   function 골라시작(sid){
+    xmasMode = false;   // 🎄 50단계 — 스테이지를 고른 판은 본편이다
     if (!coop) Save.setStage(sid);
     else if (Save.stageUnlocked(sid)) coopStage = sid;
     새판시작();
@@ -13547,7 +13805,7 @@ function showStartScreen(){
   appendCard('<div class="ico">\u{25B6}\u{FE0F}</div>' +
              '<div class="nm">' + T('시작하기') + '</div>' +
              '<div class="ds">' + T('스테이지 고르기') + '</div>',
-             function(){ coopMode = false; showStagePick(false); }, false);
+             function(){ coopMode = false; xmasMode = false; showStagePick(false); }, false);
 
   // 35단계: "둘이서" — "시작하기" 바로 다음 자리. 키보드가 있는 넓은 화면에서만(coopCardNow — 주소에 ?coop=1 이면 늘).
   coopCardEl = null;
@@ -13556,8 +13814,14 @@ function showStartScreen(){
     coopCardEl = appendCard('<div class="ico">\u{1F431}\u{1F431}</div>' +
                '<div class="nm">' + T('둘이서') + '</div>' +
                '<div class="ds">' + T('한 키보드로 같이 하기') + '</div>',
-               function(){ coopMode = true; showStagePick(true); }, false);
+               function(){ coopMode = true; xmasMode = false; showStagePick(true); }, false);
   }
+
+  // 🎄 50단계: 성탄 에디션 — 누르면 곧장 7분짜리 성탄 판(스테이지 고르기 없음). 어느 기기에서나 보인다.
+  appendCard('<div class="ico">\u{1F384}</div>' +
+             '<div class="nm">' + T('성탄 에디션') + '</div>' +
+             '<div class="ds">' + T('7분짜리 성탄 판') + '</div>',
+             function(){ coopMode = false; xmasMode = true; 새판시작(); }, false);
 
   appendCard('<div class="ico">\u{1FA99}</div>' +
              '<div class="nm">' + T('상점') + '</div>' +
@@ -13667,8 +13931,11 @@ function showTitleOrResume(){
     var coins = (typeof pendingRun.coins === 'number' && isFinite(pendingRun.coins))
               ? Math.max(0, Math.floor(pendingRun.coins)) : 0;
     appendCard('<div class="nm">' + T('네, 처음부터') + '</div><div class="ds">' +
-      TF('이번 판은 사라집니다<br>모은 코인 {n}개도 안 들어옵니다<br>시작 화면으로 갑니다',
-        { n: coins }) + '</div>', function(){ 고르기(false); }, false);
+      TF('이번 판은 사라집니다<br>모은 코인 {n}개 중 절반 {h}개만 받습니다<br>시작 화면으로 갑니다',
+        { n: coins, h: quitCoins(coins) }) + '</div>', function(){
+          if (pendingRun) Save.addCoins(quitCoins(coins));   // 52단계: 버리는 판 코인의 절반
+          고르기(false);
+        }, false);
     appendCard('<div class="nm">' + T('아니요') + '</div>',
       function(){ showTitleOrResume(); }, false);
     카드잠금(300);
