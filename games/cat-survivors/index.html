@@ -8428,16 +8428,20 @@ var Save = (function(){
              mastered: [],       // 만렙을 찍어 본 무기 id (23단계)
              // 26단계 — 가지 단계 · 가진/입은 장비 · 뽑은 횟수와 천장. 빈 모양은 core 가 만든다.
              tree: lo.tree, gear: lo.gear, gacha: lo.gacha,
-             xmasBest: { sec: 0, level: 0, clears: 0 } };   // 🎄 50단계 — 성탄 판의 최고 기록(본편 best 와 따로)
+             xmasBest: { sec: 0, level: 0, clears: 0 },   // 🎄 50단계 — 성탄 판의 최고 기록(본편 best 와 따로)
+             coopClears: {} };   // 둘이서 깬 횟수 { 스테이지 번호: 횟수 } — 스테이지를 여는 데만 쓴다(1인 기록 best 와 따로)
     // 25단계 — 스테이지 2부터의 최고 기록은 스테이지마다 따로 센다(스테이지 1 기록 best 는 그 자리 그대로).
     for (var i = 1; i < CONFIG.stageOrder.length; i++)
       f[bestKey(CONFIG.stageOrder[i])] = { sec: 0, level: 0, clears: 0 };
     return f;
   }
-  // stageOrder 순서의 클리어 수 배열 — normalizeStagePick 에 그대로 넘긴다.
+  // stageOrder 순서의 클리어 수 배열 — normalizeStagePick 에 그대로 넘긴다. 혼자 깬 것과 둘이서 깬 것을 더한다.
   function clearsList(d){
     var out = [];
-    for (var i = 0; i < CONFIG.stageOrder.length; i++) out.push(d[bestKey(CONFIG.stageOrder[i])].clears);
+    for (var i = 0; i < CONFIG.stageOrder.length; i++) {
+      var cs = CONFIG.stageOrder[i];
+      out.push(d[bestKey(cs)].clears + (d.coopClears[cs] || 0));
+    }
     return out;
   }
   function read(){
@@ -8473,6 +8477,13 @@ var Save = (function(){
       if (o.xmasBest && typeof o.xmasBest === 'object'){
         for (var xb = 0; xb < BEST_KEYS.length; xb++)
           f.xmasBest[BEST_KEYS[xb]] = safeStoredInt(o.xmasBest[BEST_KEYS[xb]], Number.MAX_SAFE_INTEGER || 9007199254740991);
+      }
+      // 둘이서 깬 횟수. 이 칸이 없는 옛 저장은 빈 칸 그대로(전부 0). 아래 줄이 열린 스테이지를 이 값으로도 보므로 먼저 읽는다.
+      if (o.coopClears && typeof o.coopClears === 'object'){
+        for (var cc = 0; cc < CONFIG.stageOrder.length; cc++){
+          var cn = safeStoredInt(o.coopClears[CONFIG.stageOrder[cc]], Number.MAX_SAFE_INTEGER || 9007199254740991);
+          if (cn) f.coopClears[CONFIG.stageOrder[cc]] = cn;
+        }
       }
       // 잠긴 스테이지를 고른 채로 저장돼 있으면 1로 되돌린다(검증은 core 의 순수 함수가 한다).
       f.stage = normalizeStagePick(o.stage, clearsList(f));
@@ -8527,6 +8538,18 @@ var Save = (function(){
       write();
     },
     xmasBest: function(){ return this.get().xmasBest; },
+    /* 둘이서 깬 판 — 스테이지를 여는 횟수만 적는다(최고 기록 · 1인 클리어 수 · 고른 스테이지는 그대로).
+       이번에 새로 열린 스테이지 번호를 돌려준다. 열린 것이 없으면 false. */
+    recordCoopClear: function(stage){
+      if (CONFIG.stageOrder.indexOf(stage) < 0) return false;
+      var d = this.get(), locked = [], i;
+      for (i = 0; i < CONFIG.stageOrder.length; i++) locked.push(!this.stageUnlocked(CONFIG.stageOrder[i]));
+      d.coopClears[stage] = (d.coopClears[stage] || 0) + 1;
+      write();
+      for (i = 0; i < CONFIG.stageOrder.length; i++)
+        if (locked[i] && this.stageUnlocked(CONFIG.stageOrder[i])) return CONFIG.stageOrder[i];
+      return false;
+    },
     // 스테이지별 최고 기록(25단계). 모르는 번호는 스테이지 1 — 기존 호출(인자 없음)과 같다.
     bestOf: function(stage){
       var d = this.get();
@@ -11391,7 +11414,7 @@ var stageJustUnlocked = false;
 
 /* 기록을 받는 서버. 게임과 분리돼 있어서, 이 주소가 죽어도 게임은 멀쩡하다. */
 var RECORD_URL = 'https://nyang-api.sayingfuture.workers.dev/api/run';
-var GAME_VERSION = '54d33493d';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
+var GAME_VERSION = '3f4d5ac3f';   // tools/build-dist.js 가 배포본에서 git 해시로 바꾼다
 // GAME_VERSION 은 IIFE 안에서 선언돼 콘솔에서 안 보인다. 배포가 반영됐는지
 // 확인할 유일한 방법이 "콘솔에서 버전 읽기"라서, window 에 따로 붙여둔다.
 window.게임버전 = GAME_VERSION;
@@ -12069,9 +12092,14 @@ function quitCoins(n){ return (typeof n === 'number' && isFinite(n) && n > 0) ? 
 function bankRun(cleared){
   if (runBanked) return;
   runBanked = true;
-  // 34단계: 협동 판은 코인만 받는다(소수점 버림 — Save.addCoins). 최고 기록 · 스테이지 열림 · 고른 스테이지 ·
+  // 34단계: 협동 판은 코인을 받는다(소수점 버림 — Save.addCoins). 최고 기록 · 고른 스테이지 ·
   // 기록 전송 · 도전과제 · 이어하기(저장된 1인 판도 그대로 둔다)는 33단계처럼 건드리지 않는다.
-  if (world.cats){ Save.addCoins(world.coins); return; }
+  // 55단계: 둘이서 깨도 다음 스테이지는 열린다(주인 결정 2026-12-27). 치트 판은 안 연다(1인 판과 같은 규칙).
+  if (world.cats){
+    Save.addCoins(world.coins);
+    if (cleared && !runTainted) stageJustUnlocked = Save.recordCoopClear(world.stage);
+    return;
+  }
   /* 🎄 50단계: 성탄 판은 코인(본편과 같은 지갑) + 성탄 전용 최고 기록만. 스테이지 기록 · 스테이지 열림 · 고른 스테이지 ·
      기록 전송 · 도전과제 · 이어하기는 건드리지 않는다(명세 4절 ②). 치트 판은 기록을 안 남긴다(본편과 같은 규칙). */
   if (world.xmas){
@@ -12343,7 +12371,7 @@ function showGameOver(){
   var sid = world.stage;   // 44단계 — 6 벌레 · 7 새 · 8 개(1~5는 예전 글 그대로)
   overlayTitle.textContent = T(sid === 6 ? '벌레떼에게 당했습니다' : sid === 7 ? '새떼에게 당했습니다' :
                                sid === 8 ? '개떼에게 당했습니다' : '쥐떼에게 당했습니다');
-  // 협동 판은 시간 · 처치 · 레벨 · 코인만(34단계 — 최고 기록 · 딜량 · 도전과제 줄은 없다. 코인만 저장하므로)
+  // 협동 판은 시간 · 처치 · 레벨 · 코인만(34단계 — 최고 기록 · 딜량 · 도전과제 줄은 없다. 그 셋은 저장하지 않으므로)
   overlayStat.innerHTML = stageResultHtml() +
                           TF('버틴 시간 {m}분 {s}초', { m: mm, s: ss }) + '<br>' +
                           TF(sid === 6 ? '잡은 벌레 {n}마리' : sid === 7 ? '잡은 새 {n}마리' : sid === 8 ? '잡은 개 {n}마리' : '잡은 쥐 {n}마리', { n: world.kills }) + '<br>' +
